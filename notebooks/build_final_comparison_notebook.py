@@ -125,7 +125,7 @@ assert SEEDS == list(APPROVED_SEEDS) == protocol['seeds']
 configs = {f'{c}_seed{s}': make_config(c,s,raw_dir=RAW_DIR,text_dir=TEXT_DIR,config_path=CONFIG_PATH) for c in CONFIGURATIONS for s in SEEDS}
 for cfg in configs.values():
     assert cfg.warmup == protocol['configurations'][cfg.variant]['warmup']
-    for key in ('max_entities','epochs','train_batch_size','lr','weight_decay','num_negatives','grad_clip','model','text_batch_size','eval_batch_size','max_text_length','eval_every','selection_policy','record_step_losses','deterministic','lm_name'):
+    for key in ('max_entities','epochs','train_batch_size','lr','weight_decay','num_negatives','grad_clip','model','text_batch_size','eval_batch_size','max_text_length','eval_every','selection_policy','record_step_losses','deterministic','lm_name','optimizer','loss','l2_coefficient','micro_batch_size','accumulation_steps'):
         assert asdict(cfg)[key] == protocol[key], f'Runner/YAML mismatch: {key}'
 seed_everything(0, True)
 print(json.dumps(protocol, indent=2))

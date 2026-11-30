@@ -1,6 +1,6 @@
 # Two-model full-dataset protocol
 
-Protocol: `full_fb15k_baseline_shared_c_300_dim64_v2`.
+Protocol: `full_fb15k_baseline_shared_c_300_adagrad_l2_v3`.
 Only `baseline_seed0` and `shared-c-gated_seed0` are launched.
 Settings: `comparison_config.yaml`.
 
@@ -109,21 +109,21 @@ No subset or synthetic research fallback.
 |---|---|---|
 | Seed | 0 | 0 |
 | Epochs | 300 structural | 10 warmup + 290 integrated |
-| Updates | 4500 baseline | 150 warmup + 4350 integrated |
+| Updates | 30300 baseline | 1010 warmup + 29290 integrated |
 | First eligible validation | 5 | 15 |
 | LM/projection/gates | None | Frozen LM, live projection,3 learned gates |
 | Unique RGAT layers | 2 | 2 |
 | Layer calls per main encoding | 2 | 4 |
 
-Batch32768,15 updates/epoch,last24390. Adam lr.001,weight decay.00001,clip1,
+Batch4831,101 updates/epoch,last42. AdaGrad lr0.5,weight decay0,embedding L2=.01,clip1,
 ten negatives,float32,strict determinism. No scheduler/scaler,early stopping,
-activation checkpointing; scoring uses micro4096 and accumulation8. Text batch256,length64; eval512/every5.
+activation checkpointing; scoring uses micro4831 and accumulation1. Text batch256,length64; eval512/every5.
 Encode the full graph anew for each update; share encoding across positive and
 negative scores. Equal updates do not imply equal compute.
 
 Shared C initializes every module before warmup. Warmup bypasses text/refinement
 and trains only the structural path with ComplEx. At epoch11 the same model and
-Adam continue. Never load baseline weights. Structural fingerprints must match
+AdaGrad continue. Never load baseline weights. Structural fingerprints must match
 at scratch initialization, but weights train independently thereafter.
 
 Warmup validation5/10 and integrated-boundary diagnostic10 cannot select Shared C
@@ -147,9 +147,9 @@ are not research measurements. CPU checks do not replace actual GPU experiments.
 ## Current root YAML workflow
 
 comparison_config.yaml controls both independent FB15K runs: 300 epochs, width64,
-10 negatives, batch32768, micro4096, accumulation8, validation every5. Shared C
+10 negatives, batch4831, micro4831, accumulation1, validation every5. Shared C
 uses10 warmup+290 integrated epochs; baseline has no warmup. Both use seed0.
-15 updates/epoch,4500 per run,9000 total. Runtime disables native JIT before torch
+101 updates/epoch,30300 per run,60600 total. Runtime disables native JIT before torch
 imports. Change YAML and run.tag, push main and rerun the same notebook in a fresh
 session. Child commands receive the same --config path. Changed settings start fresh.
 
@@ -157,3 +157,14 @@ Text resources remain the existing Freebase-ID-keyed resources. Alignment uses
 full FB15K mappings; coverage.json and console output report missing entity text
 and relation ID-word fallbacks. This does not claim complete FB15K descriptions.
 Actual RoBERTa weights and GPU memory capacity still need Colab verification.
+
+## Matched AdaGrad objective
+
+Both models now use batch4831,micro4831,accumulation1,AdaGrad lr0.5,weight_decay0.
+Loss is mean logistic over all positives and negatives plus .01 times squared
+norms of the trainable input entity and relation tables. In Shared C these tables
+belong to model.structural. Apply L2 once/update during both warmup and integrated
+training; do not apply it to RGAT weights, text projection, gates or frozen RoBERTa.
+101 updates/epoch;30300/model;60600/study. Final batch42. Shared C has1010 warmup
+and29290 integrated updates. All other research settings remain unchanged.
+Use a fresh run tag; previous Adam checkpoints cannot resume this experiment.

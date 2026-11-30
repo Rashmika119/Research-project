@@ -69,8 +69,8 @@ class ExperimentConfig:
         if self.l2_coefficient < 0:
             raise ValueError('L2 coefficient must be nonnegative')
         if self.loss == 'regularized_logistic':
-            if self.variant != 'baseline' or self.weight_decay != 0:
-                raise ValueError('Explicit embedding L2 requires baseline and zero optimizer weight decay')
+            if self.weight_decay != 0:
+                raise ValueError('Explicit embedding L2 requires zero optimizer weight decay')
         elif self.l2_coefficient != 0:
             raise ValueError('Explicit L2 requires regularized_logistic loss')
         if self.micro_batch_size < 0 or self.accumulation_steps < 1:
@@ -430,7 +430,7 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
                 loss_name=cfg.loss)
             if cfg.loss == 'regularized_logistic':
                 from training.losses import embedding_l2
-                penalty = embedding_l2(model.entity_emb.weight, model.scorer.relation_emb.weight, cfg.l2_coefficient)
+                penalty = embedding_l2(structural.entity_emb.weight, structural.scorer.relation_emb.weight, cfg.l2_coefficient)
                 penalty.backward()
                 loss_value += penalty.detach().item()
             torch.nn.utils.clip_grad_norm_(model.parameters(), cfg.grad_clip, error_if_nonfinite=True)

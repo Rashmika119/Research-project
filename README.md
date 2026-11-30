@@ -15,9 +15,8 @@ Section5 starts training. Reports derive budgets and objective labels from saved
 settings. No RoBERTa is used in this baseline-only study. See
 [the protocol guide](docs/FB15K_BASELINE_300.md) for the exact objective.
 
-The separate comparison pipeline retains Adam/BCE and its existing batch settings.
-Its baseline scores are not a controlled architecture comparison against this new
-AdaGrad experiment unless training settings are matched.
+Both pipelines now use matching AdaGrad, batch4831 and regularized logistic settings.
+The comparison runs both models independently with the same seed and training budget.
 
 ## Existing FB15K comparison
 
@@ -27,11 +26,11 @@ features and gated refinement using the same two RGAT layers twice.
 
 | Model | Seed | Structural warmup | Main training | Total epochs | Updates |
 |---|---:|---:|---|---:|---:|
-| `baseline` | 0 | None | 300 structural epochs | 300 | 4500 |
-| `shared-c-gated` | 0 | 10 epochs | 290 integrated epochs | 300 | 4500 |
+| `baseline` | 0 | None | 300 structural epochs | 300 | 30300 |
+| `shared-c-gated` | 0 | 10 epochs | 290 integrated epochs | 300 | 30300 |
 
 All trainable weights start from scratch independently. Shared C retains its own
-warmup weights and Adam state; it never loads the baseline checkpoint. Matching
+warmup weights and AdaGrad state; it never loads the baseline checkpoint. Matching
 seed-0 structural initialization is verified. Equal updates do not mean equal
 computation: baseline executes two graph layers per encoding; integrated Shared C
 executes four, with only two unique layers.
@@ -52,7 +51,7 @@ reports from completed runs without training.
 
 Each epoch prints phase, loss, cumulative updates, scheduled validation, timing,
 and GPU memory. Outputs persist under
-`MyDrive/Research/baseline_shared_c_100/baseline_shared_c_fb15k_300_dim64_v2_run1/`.
+`MyDrive/Research/baseline_shared_c_100/baseline_shared_c_fb15k_300_adagrad_l2_v3_run1/`.
 Existing shared data and verified frozen-text caches can be reused. Full-dataset
 Shared C capacity on a 15 GB T4 remains unverified; OOM never silently changes
 the experiment settings.

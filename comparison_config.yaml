@@ -1,4 +1,4 @@
-protocol: full_fb15k_baseline_shared_c_300_dim64_v2
+protocol: full_fb15k_baseline_shared_c_300_adagrad_l2_v3
 dataset: FB15K
 max_entities: 0
 entities: 14951
@@ -21,10 +21,10 @@ configurations:
     unique_rgat_layers: 2
     integrated_layer_executions: 4
 epochs: 300
-train_batch_size: 32768
-lr: 0.001
-weight_decay: 1.0e-05
-optimizer: Adam
+train_batch_size: 4831
+lr: 0.5
+weight_decay: 0.0
+optimizer: Adagrad
 num_negatives: 10
 grad_clip: 1.0
 model:
@@ -51,9 +51,11 @@ resume_interrupted: true
 preliminary_training_tests: false
 projection_dropout: 0.1
 activation_checkpointing: false
-micro_batch_size: 4096
-accumulation_steps: 8
+micro_batch_size: 4831
+accumulation_steps: 1
 runtime:
   disable_native_jit: true
 run:
-  tag: baseline_shared_c_fb15k_300_dim64_v2_run1
+  tag: baseline_shared_c_fb15k_300_adagrad_l2_v3_run1
+loss: regularized_logistic
+l2_coefficient: 0.01

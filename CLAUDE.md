@@ -23,13 +23,12 @@ study launchers and choices are retired. Historical output JSON in experiments/h
 Use run_final_comparison.py and notebooks/baseline_vs_shared_c_full.ipynb.
 Exactly two independent scratch runs, seed0 only, complete FB15K,300 epochs.
 Baseline:300 structural epochs, no separate warmup. Shared C:10 warmup+290 integrated,
-retaining its own Adam state. Never transfer the baseline checkpoint.
+retaining its own AdaGrad state. Never transfer the baseline checkpoint.
 
 Preserve width64, two RGAT layers/one head, graph dropout.2, projection dropout.1,
-Adam lr.001, weight decay.00001, clipping1, ten negatives, BCE positive mean plus
-negative mean, float32 and strict determinism. Batch32768 gives15 updates/epoch,
-last24390;4500 updates/run,9000/study. Text256/length64, eval512/every5. No scheduler,
-AMP, early stopping, activation checkpointing; scoring uses micro4096 and accumulation8. Preserve original
+AdaGrad lr0.5, weight decay0,embedding L2=.01, clipping1, ten negatives, mean logistic over all positive and negative scores plus embedding-table L2, float32 and strict determinism. Batch4831 gives101 updates/epoch,
+last42;30300 updates/run,60600/study. Text256/length64, eval512/every5. No scheduler,
+AMP, early stopping, activation checkpointing; scoring uses micro4831 and accumulation1. Preserve original
 splits/mappings, train-only graph/inverses, all14951 candidates, corrected tie ranks.
 
 Shared C: H=L2(dropout(ReLU(L1(E0)))); U=H+tanh(gE)*TE;

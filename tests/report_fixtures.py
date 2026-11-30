@@ -11,13 +11,16 @@ def fixture_results():
     for index, c in enumerate(CONFIGURATIONS):
         for seed in SEEDS:
             cfg = make_config(c, seed)
+            steps = expected_budget(c)['steps_per_epoch']
+            batch = cfg.train_batch_size or COUNTS[2]
+            last = (COUNTS[2]-1)%batch+1
             history = []
             for e in range(1, cfg.epochs+1):
                 h = {'epoch': e, 'phase': 'structural_warmup' if e <= cfg.warmup else 'main',
                      'loss': 1.5-e*.001, 'example_weighted_loss': 1.5-e*.001,
-                     'optimizer_steps': e*15, 'train_seconds': 1., 'epoch_seconds': 2.,
-                     'step_losses': [{'optimizer_step': (e-1)*15+s+1, 'loss': 1.5-e*.001,
-                                      'positive_count': 32768 if s < 14 else 24390, 'micro_batches':8 if s < 14 else 6} for s in range(15)]}
+                     'optimizer_steps': e*steps, 'train_seconds': 1., 'epoch_seconds': 2.,
+                     'step_losses': [{'optimizer_step': (e-1)*steps+s+1, 'loss': 1.5-e*.001,
+                                      'positive_count': batch if s < steps-1 else last, 'micro_batches': (min(batch, last if s == steps-1 else batch)+cfg.micro_batch_size-1)//cfg.micro_batch_size} for s in range(steps)]}
                 if e % 5 == 0:
                     h['validation'] = metrics(.8 if e <= cfg.warmup else
                         .05 + index*.01 + seed*.001 + (min(e,75)-max(0,e-75)*.1)*.0001)

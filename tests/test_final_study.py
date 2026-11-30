@@ -115,6 +115,25 @@ class FinalStudyTests(unittest.TestCase):
                     self.assertGreater(a.abs().sum(),0);self.assertGreater(b.abs().sum(),0)
                     torch.testing.assert_close(g,a+b,rtol=1e-5,atol=1e-7)
 
+    @patch('models.frozen_lm.load_pretrained_model',side_effect=fake_lm)
+    def test_matched_l2_targets_only_embedding_tables(self,_):
+        from training.losses import embedding_l2
+        for name in CONFIGURATIONS:
+            cfg = make_config(name,0)
+            self.assertEqual((cfg.optimizer,cfg.lr,cfg.loss,cfg.l2_coefficient,cfg.weight_decay),
+                             ('Adagrad',.5,'regularized_logistic',.01,0.))
+            model = build_scratch_model(name,4,2,cfg.model)
+            structural = getattr(model,'structural',model)
+            e,r = structural.entity_emb.weight,structural.scorer.relation_emb.weight
+            embedding_l2(e,r,cfg.l2_coefficient).backward()
+            torch.testing.assert_close(e.grad,.02*e.detach())
+            torch.testing.assert_close(r.grad,.02*r.detach())
+            self.assertTrue(all(p.grad is None for p in model.parameters() if p is not e and p is not r))
+            budget = expected_budget(name,cfg)
+            self.assertEqual(budget['optimizer_steps'],30300)
+            if name == 'shared-c-gated':
+                self.assertEqual((budget['structural_optimizer_steps'],budget['integrated_optimizer_steps']),(1010,29290))
+
     def test_root_yaml_controls_both_children_and_budgets(self):
         from training.final_study import load_protocol
         protocol = load_protocol()
@@ -143,7 +162,7 @@ class FinalStudyTests(unittest.TestCase):
         for c,s,_,cmd in commands:
             cfg=make_config(c,s)
             self.assertEqual((cfg.max_entities,cfg.epochs,cfg.warmup),(0,300,CONFIGURATIONS[c][1]))
-            self.assertEqual(expected_budget(c)['optimizer_steps'],4500)
+            self.assertEqual(expected_budget(c)['optimizer_steps'],30300)
             for k in ('model','lr','train_batch_size','epochs','text_batch_size','eval_batch_size'):
                 self.assertEqual(asdict(cfg)[k],protocol[k])
             with patch.object(sys,'argv',cmd[2:]),patch('torch.cuda.is_available',return_value=True),patch('training.final_study.run_experiment') as run:
@@ -160,7 +179,7 @@ class FinalStudyTests(unittest.TestCase):
             self.assertIsNone(summary['configurations']['shared-c-gated']['validation']['MRR']['std'])
             for p in PLOTS:
                 for ext in ('png','pdf'):self.assertGreater((Path(d)/(p+'.'+ext)).stat().st_size,1000)
-            self.assertEqual(len((Path(d)/'steps.csv').read_text().splitlines()),9001)
+            self.assertEqual(len((Path(d)/'steps.csv').read_text().splitlines()),60601)
         mutations=[lambda r:r.pop(),lambda r:r[0].update(best_epoch=10),lambda r:r[0]['settings'].update(max_entities=2000),
                    lambda r:r[0].update(initial_projection_sha256='wrong'),lambda r:r[0]['history'][0]['step_losses'].pop(),
                    lambda r:r[0]['architecture_diagnostics'].update(unique_rgat_layers=4),
