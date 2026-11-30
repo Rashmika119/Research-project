@@ -26,7 +26,7 @@ PROTOCOL = load_protocol()['protocol']
 SEEDS = (0,)
 CONFIGURATIONS = {
     'baseline': ('baseline', 0),
-    'shared-c-gated': ('shared-c-gated', 10),
+    'shared-c-gated': ('shared-c-gated', load_protocol()['configurations']['shared-c-gated']['warmup']),
 }
 COUNTS = (14951, 1345, 483142, 50000, 59071)
 

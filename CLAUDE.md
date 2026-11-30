@@ -22,7 +22,7 @@ study launchers and choices are retired. Historical output JSON in experiments/h
 
 Use run_final_comparison.py and notebooks/baseline_vs_shared_c_full.ipynb.
 Exactly two independent scratch runs, seed0 only, complete FB15K,300 epochs.
-Baseline:300 structural epochs, no separate warmup. Shared C:10 warmup+290 integrated,
+Baseline:300 structural epochs, no separate warmup. Shared C:30 warmup+270 integrated,
 retaining its own AdaGrad state. Never transfer the baseline checkpoint.
 
 Preserve width64, two RGAT layers/one head, graph dropout.2, projection dropout.1,
@@ -38,8 +38,8 @@ Frozen independent RoBERTa masked-mean pooling feeds one live entity/relation
 projection. Cache frozen pooling only. Baseline must never require LM/text.
 Keep retained parameter names/initialization order. No soft prompts or other models.
 
-Scheduled validation selects checkpoints: baseline from5, Shared C from15.
-Warmup5/10 and boundary-integrated10 are diagnostic only. Earliest equal best
+Scheduled validation selects checkpoints: baseline from5, Shared C from35.
+Warmup5/10/15/20/25/30 and boundary-integrated30 are diagnostic only. Earliest equal best
 wins; test never selects. Baseline has no projection identity, gates or integrated
 boundary metric. Report budgets, losses, cost and seed0 differences without
 significance or seed-consistency claims.

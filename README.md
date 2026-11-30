@@ -27,7 +27,7 @@ features and gated refinement using the same two RGAT layers twice.
 | Model | Seed | Structural warmup | Main training | Total epochs | Updates |
 |---|---:|---:|---|---:|---:|
 | `baseline` | 0 | None | 300 structural epochs | 300 | 30300 |
-| `shared-c-gated` | 0 | 10 epochs | 290 integrated epochs | 300 | 30300 |
+| `shared-c-gated` | 0 | 30 epochs | 270 integrated epochs | 300 | 30300 |
 
 All trainable weights start from scratch independently. Shared C retains its own
 warmup weights and AdaGrad state; it never loads the baseline checkpoint. Matching
@@ -51,7 +51,7 @@ reports from completed runs without training.
 
 Each epoch prints phase, loss, cumulative updates, scheduled validation, timing,
 and GPU memory. Outputs persist under
-`MyDrive/Research/baseline_shared_c_100/baseline_shared_c_fb15k_300_adagrad_l2_v3_run1/`.
+`MyDrive/Research/baseline_shared_c_100/baseline_shared_c_fb15k_300_adagrad_l2_warm30_v4_run1/`.
 Existing shared data and verified frozen-text caches can be reused. Full-dataset
 Shared C capacity on a 15 GB T4 remains unverified; OOM never silently changes
 the experiment settings.

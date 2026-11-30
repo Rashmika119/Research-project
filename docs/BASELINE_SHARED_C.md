@@ -1,6 +1,6 @@
 # Two-model full-dataset protocol
 
-Protocol: `full_fb15k_baseline_shared_c_300_adagrad_l2_v3`.
+Protocol: `full_fb15k_baseline_shared_c_300_adagrad_l2_warm30_v4`.
 Only `baseline_seed0` and `shared-c-gated_seed0` are launched.
 Settings: `comparison_config.yaml`.
 
@@ -108,9 +108,9 @@ No subset or synthetic research fallback.
 | Setting | Baseline | Shared C gated |
 |---|---|---|
 | Seed | 0 | 0 |
-| Epochs | 300 structural | 10 warmup + 290 integrated |
-| Updates | 30300 baseline | 1010 warmup + 29290 integrated |
-| First eligible validation | 5 | 15 |
+| Epochs | 300 structural | 30 warmup + 270 integrated |
+| Updates | 30300 baseline | 3030 warmup + 27270 integrated |
+| First eligible validation | 5 | 35 |
 | LM/projection/gates | None | Frozen LM, live projection,3 learned gates |
 | Unique RGAT layers | 2 | 2 |
 | Layer calls per main encoding | 2 | 4 |
@@ -126,7 +126,7 @@ and trains only the structural path with ComplEx. At epoch11 the same model and
 AdaGrad continue. Never load baseline weights. Structural fingerprints must match
 at scratch initialization, but weights train independently thereafter.
 
-Warmup validation5/10 and integrated-boundary diagnostic10 cannot select Shared C
+Warmup validation5/10/15/20/25/30 and integrated-boundary diagnostic30 cannot select Shared C
 checkpoints. Earliest equal best scheduled validation MRR wins. Test only the
 selected checkpoint; model selection uses validation, never test. Baseline has
 more eligible validation checks; this follows the approved schedules.
@@ -148,7 +148,7 @@ are not research measurements. CPU checks do not replace actual GPU experiments.
 
 comparison_config.yaml controls both independent FB15K runs: 300 epochs, width64,
 10 negatives, batch4831, micro4831, accumulation1, validation every5. Shared C
-uses10 warmup+290 integrated epochs; baseline has no warmup. Both use seed0.
+uses30 warmup+270 integrated epochs; baseline has no warmup. Both use seed0.
 101 updates/epoch,30300 per run,60600 total. Runtime disables native JIT before torch
 imports. Change YAML and run.tag, push main and rerun the same notebook in a fresh
 session. Child commands receive the same --config path. Changed settings start fresh.
@@ -165,6 +165,6 @@ Loss is mean logistic over all positives and negatives plus .01 times squared
 norms of the trainable input entity and relation tables. In Shared C these tables
 belong to model.structural. Apply L2 once/update during both warmup and integrated
 training; do not apply it to RGAT weights, text projection, gates or frozen RoBERTa.
-101 updates/epoch;30300/model;60600/study. Final batch42. Shared C has1010 warmup
-and29290 integrated updates. All other research settings remain unchanged.
+101 updates/epoch;30300/model;60600/study. Final batch42. Shared C has3030 warmup
+and27270 integrated updates. All other research settings remain unchanged.
 Use a fresh run tag; previous Adam checkpoints cannot resume this experiment.

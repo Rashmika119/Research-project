@@ -40,7 +40,7 @@ def fixtures():
             r.update(configuration=c, architecture=CONFIGURATIONS[c][0], settings=asdict(make_config(c,s)),
                      initial_structural_sha256=f'structural-{s}', initial_projection_sha256=None if c == 'baseline' else f'projection-{s}',
                      environment={'git_commit':'fixture','source_sha256':'fixture'}, numerical_policy={'deterministic_algorithms':True},
-                     initial_validation_epoch=None if c == 'baseline' else 10, final_epoch=300, peak_gpu_reserved_bytes=5*2**30,
+                     initial_validation_epoch=make_config(c,s).warmup if c != 'baseline' else None, final_epoch=300, peak_gpu_reserved_bytes=5*2**30,
                      gpu_memory_start={'free_bytes':14*2**30,'total_bytes':15*2**30},
                      architecture_diagnostics={'trainable_parameters':(1000,2000)[i], 'unique_rgat_layers':2,
                                                'warmup_layer_executions':2,'integrated_layer_executions':2 if c == 'baseline' else 4},
@@ -132,11 +132,12 @@ class FinalStudyTests(unittest.TestCase):
             budget = expected_budget(name,cfg)
             self.assertEqual(budget['optimizer_steps'],30300)
             if name == 'shared-c-gated':
-                self.assertEqual((budget['structural_optimizer_steps'],budget['integrated_optimizer_steps']),(1010,29290))
+                self.assertEqual((budget['structural_optimizer_steps'],budget['integrated_optimizer_steps']),(3030,27270))
 
     def test_root_yaml_controls_both_children_and_budgets(self):
         from training.final_study import load_protocol
         protocol = load_protocol()
+        protocol['configurations']['shared-c-gated']['warmup'] = 10
         protocol.update(epochs=17, train_batch_size=8192, micro_batch_size=2048, accumulation_steps=4)
         protocol['model']['dim'] = 48
         with tempfile.TemporaryDirectory() as directory:

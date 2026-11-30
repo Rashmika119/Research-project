@@ -1,4 +1,4 @@
-protocol: full_fb15k_baseline_shared_c_300_adagrad_l2_v3
+protocol: full_fb15k_baseline_shared_c_300_adagrad_l2_warm30_v4
 dataset: FB15K
 max_entities: 0
 entities: 14951
@@ -17,7 +17,7 @@ configurations:
     integrated_layer_executions: 2
   shared-c-gated:
     architecture: shared-c-gated
-    warmup: 10
+    warmup: 30
     unique_rgat_layers: 2
     integrated_layer_executions: 4
 epochs: 300
@@ -56,6 +56,6 @@ accumulation_steps: 1
 runtime:
   disable_native_jit: true
 run:
-  tag: baseline_shared_c_fb15k_300_adagrad_l2_v3_run1
+  tag: baseline_shared_c_fb15k_300_adagrad_l2_warm30_v4_run1
 loss: regularized_logistic
 l2_coefficient: 0.01

@@ -74,7 +74,7 @@ def notebook():
     source(0, '''# Full-dataset comparison: KG-only baseline versus Shared C gated
 Two models, seed 0: two independent scratch runs.
 Full FB15K; epochs and budgets come from root comparison_config.yaml.
-Default: baseline 300 structural epochs. Shared C gated: 10 warmup + 290 integrated
+Default: baseline 300 structural epochs. Shared C gated: 30 warmup + 270 integrated
 epochs, frozen independent RoBERTa, live projection, text/refinement gates and ComplEx.
 Sections 1-5 do not train. Section 6 alone starts research training.
 Full-data GPU capacity is unverified; OOM never silently changes the protocol.
@@ -169,7 +169,7 @@ else:
     source(11,'''## 6. Actual final research training
 Two child processes run sequentially: baseline, then Shared C gated, seed 0.
 Baseline trains structurally for all configured epochs; selection starts at epoch 5.
-Shared C uses warmup epochs 1-10, integrated epochs 11-300, selection from epoch 15.
+Shared C uses warmup epochs 1-30, integrated epochs 31-300, selection from epoch 35.
 Its warmup and integrated-boundary evaluations are diagnostic only.
 Both select by scheduled validation MRR; earliest equal best wins.
 Each epoch prints phase/loss/updates/validation/time/allocated and reserved peaks.
