@@ -2,15 +2,18 @@
 from training.model_factory import build_model
 
 
-ARCHITECTURES = ('shared-c-gated',)
+ABLATIONS = ('e1-soft-prompt', 'e2-independent-text', 'e3-residual-refinement', 'e4-structural-warmup', 'e5-gated-refinement')
+ARCHITECTURES = ('shared-c-gated', *ABLATIONS)
 VARIANTS = ARCHITECTURES
 ALL_ARCHITECTURES = ARCHITECTURES
 CONFIGURATIONS = {'baseline': ('baseline', False),
                   'shared-c-gated': ('shared-c-gated', True)}
 
 
+CONFIGURATIONS.update({name: (name, name.startswith(('e4-', 'e5-'))) for name in ABLATIONS})
+
 def independent_text(variant):
-    return variant == 'shared-c-gated'
+    return variant == 'shared-c-gated' or variant in ABLATIONS[1:]
 
 
 MODEL_CONFIG = {'encoder_type': 'rgat', 'scorer_type': 'complex', 'dim': 32,
@@ -46,6 +49,9 @@ def build_scratch_model(variant, num_entities, num_relations,
     """No checkpoint or embedding-cache parameter: KG weights always start fresh."""
     if variant not in (*ALL_ARCHITECTURES, 'baseline'):
         raise ValueError('Unknown variant: ' + variant)
+    if variant in ABLATIONS:
+        from models.ablation_rgat import AblationRGAT
+        return AblationRGAT(variant, num_entities, num_relations, model_config or MODEL_CONFIG, lm_name, lm_revision)
     if variant == 'shared-c-gated':
         from models.shared_rgat import SharedStructuralRGAT, SharedRGATRefinement
         settings = dict(model_config or MODEL_CONFIG)
