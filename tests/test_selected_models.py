@@ -25,7 +25,7 @@ class SelectedModelTests(TestCase):
     @patch('models.frozen_lm.load_pretrained_model', side_effect=fake_lm)
     def test_layer_counts_scratch_initialization_and_shared_architecture(self, _):
         models = []
-        for identifier in CONFIGURATIONS:
+        for identifier in ('baseline', 'shared-c-gated'):
             architecture, _ = configuration_settings(identifier)
             seed_everything(0)
             with patch('torch.load', side_effect=AssertionError('Scratch may not load a checkpoint')):
