@@ -62,7 +62,7 @@ class AblationTests(unittest.TestCase):
             te=model.project_text(h,tokens[0],pooled[0],2)
             tr=model.project_text(r0,tokens[1],pooled[1],2)
             gated=i==5
-            u=h+(model.entity_text_gate.tanh() if gated else 1)*te
+            u=te if i==1 else h+(model.entity_text_gate.tanh() if gated else 1)*te
             v=structural.refine(u,edges,types)
             wanted=v if i in (1,2) else u+(model.refinement_gate.tanh() if gated else 1)*v
             torch.testing.assert_close(e,wanted)

@@ -27,7 +27,7 @@ E0: Efinal=H,Rfinal=R0; no text or refinement; no warmup.
 E1: one trainable linear32-to768 projected prompt token from H (entities) or R0
 (relations), prepended to each description. RoBERTa weights frozen/eval; gradients
 flow through its operations to the prompt and graph. Pool original unmasked text
-positions (including special tokens), excluding prompt/padding. U=H+TE;
+positions (including special tokens), excluding prompt/padding. U=TE (no direct structural-text fusion);
 Efinal=G(U),Rfinal=R0+TR. No residual, gates or warmup; no static text cache.
 E2: independent cached text; U=H+TE; Efinal=G(U),Rfinal=R0+TR; no warmup/gates.
 E3: same as E2 but Efinal=U+G(U); no warmup/gates.
@@ -35,8 +35,9 @@ E4: same as E3;10 structural warmup+90 integrated epochs, same AdaGrad state.
 E5:10 warmup+90 integrated; U=H+tanh(gE)*TE; Efinal=U+tanh(gF)*G(U);
 Rfinal=R0+tanh(gR)*TR. Raw scalar gates initialized.01.
 
-E1 is the approved matched soft-prompt comparison, not an exact reproduction of
-the historical architecture that omitted additive fusion. All text models include
+E1 restores the original entity path: prompted projected text goes directly into
+shared graph refinement. E1 versus E2 changes BOTH prompting and additive fusion;
+it cannot isolate the effect of soft prompts. The relation branch remains R0+TR. All text models include
 relation text before gates are introduced. E2/E3 isolate residual addition;
 E3/E4 isolate warmup; E4/E5 introduce all three gates together (not individually).
 First eligible checkpoint epoch5 for E0-E3;15 for E4/E5. Warmup and boundary

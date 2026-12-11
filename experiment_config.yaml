@@ -1,7 +1,7 @@
 experiment: 1
-name: Matched graph-conditioned soft prompts
+name: Original graph-conditioned text architecture
 branch: experiment/e1-soft-prompt
-protocol: controlled_fb15k237_e1_v1
+protocol: controlled_fb15k237_e1_original_v2
 config:
   dataset: fb15k237
   variant: e1-soft-prompt
@@ -41,4 +41,4 @@ config:
 runtime:
   disable_native_jit: true
 run:
-  tag: controlled_fb15k237_e1_width32_seed0_v1_run1
+  tag: controlled_fb15k237_e1_original_width32_seed0_v2_run1

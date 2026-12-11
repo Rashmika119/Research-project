@@ -50,7 +50,7 @@ class AblationRGAT(SharedRGATRefinement):
         te = self.project_text(h, entity_tokens, entity_pooled, batch)
         tr = self.project_text(r, relation_tokens, relation_pooled, batch)
         gated = self.variant == 'e5-gated-refinement'
-        u = h + (self.entity_text_gate.tanh() if gated else 1.) * te
+        u = te if self.variant == "e1-soft-prompt" else h + (self.entity_text_gate.tanh() if gated else 1.) * te
         final_r = r + (self.relation_text_gate.tanh() if gated else 1.) * tr
         v = self.structural.refine(u, refinement_edge_index, edge_type)
         if self.variant in ('e1-soft-prompt', 'e2-independent-text'):

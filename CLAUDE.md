@@ -9,7 +9,7 @@ No neighbor sampling, activation checkpointing, mixed precision or new accumulat
 E1 uses one graph-conditioned prompt token and must propagate input gradients
 through frozen RoBERTa; never cache its outputs. E2-E5 cache independent frozen
 pooling only. All text models use the same entity/relation projection and additive
-relation text; only E5 has gates. E1/E2 use matched additive entity fusion.
+relation text; only E5 has gates. E1 refines TE directly; E2 uses H+TE. Their comparison changes prompting AND fusion.
 Legacy baseline/comparison notebooks are retained for regression compatibility;
 use experiment.ipynb for this branch's research run. No real training during edits.
 Keep main unchanged. Commit experiment work only to its corresponding branch.
