@@ -6,16 +6,15 @@ recorded SHA in REPO_REF when resuming after a branch changes. New settings or
 source require a fresh run tag. All trainable weights start from scratch; no
 baseline checkpoint transfer. Actual frozen pretrained RoBERTa is mandatory.
 
-## Common settings
+## E1 validation-only settings
 
 Full FB15k-237:14541 entities,237 relations,272115/17535/20466 splits;
 544230 train-plus-inverse edges,474 message relation types. Packed real width32
-means16 complex coordinates. Seed0,100 epochs,10 negatives,AdaGrad lr.5,
-mean logistic over all positive/negative examples plus .01 times squared norms
-of complete input entity/relation tables. Optimizer weight_decay0,clip1,float32,
+means16 complex coordinates. Seed0,100 epochs,10 negatives,AdaGrad lr 0.01,
+mean logistic over all positive/negative examples without embedding L2. Optimizer weight_decay0,clip1,float32,
 strict determinism,native JIT disabled. No scheduler or early stopping.
 Batch4831,micro4831,accumulation1:57 updates/epoch,last1579,5700 total.
-Validation every5 and at final epoch; eval batch512. Text batch256,length64,
+Validate and save last.pt every five epochs; select best.pt by validation MRR. No test scoring; eval batch512. Text batch256,length64,
 frozen RoBERTa masked-mean pooling,trainable768-to32 projection with dropout.1.
 RGAT:2 layers,1 head,dropout.2; ReLU/dropout after L1 only.
 

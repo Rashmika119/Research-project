@@ -1,7 +1,7 @@
 experiment: 1
 name: Original graph-conditioned text architecture
 branch: experiment/e1-soft-prompt
-protocol: controlled_fb15k237_e1_original_v2
+protocol: controlled_fb15k237_e1_original_validation_v3
 config:
   dataset: fb15k237
   variant: e1-soft-prompt
@@ -10,7 +10,7 @@ config:
   warmup: 0
   seed: 0
   subset_seed: 0
-  lr: 0.5
+  lr: 0.01
   weight_decay: 0.0
   num_negatives: 10
   grad_clip: 1.0
@@ -37,8 +37,9 @@ config:
   record_step_losses: true
   optimizer: Adagrad
   loss: regularized_logistic
-  l2_coefficient: 0.01
+  l2_coefficient: 0.0
+  validation_only: true
 runtime:
   disable_native_jit: true
 run:
-  tag: controlled_fb15k237_e1_original_width32_seed0_v2_run1
+  tag: controlled_fb15k237_e1_original_width32_seed0_validation_v3_run1

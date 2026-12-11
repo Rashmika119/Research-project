@@ -34,7 +34,11 @@ def report(root,result):
     best = max(eligible,key=lambda h:h['validation']['MRR'])
     if result['best_epoch'] != best['epoch'] or result['validation'] != best['validation']:
         raise ValueError('Wrong validation-selected checkpoint')
-    for metrics in (result['validation'],result['test']):
+    if cfg.validation_only and result['test'] is not None:
+        raise ValueError('Unexpected test metrics in validation-only run')
+    splits = ('validation',) if cfg.validation_only else ('validation','test')
+    for split in splits:
+        metrics = result[split]
         if any(not math.isfinite(metrics[m]) for m in METRICS):raise ValueError('Invalid metrics')
     root = Path(root);root.mkdir(parents=True,exist_ok=True)
     summary = {k:result[k] for k in ('settings','best_epoch','validation','test','duration_seconds',
@@ -42,12 +46,13 @@ def report(root,result):
     summary['budget'] = b
     summary['limitation'] = 'Single seed; no significance or across-seed robustness claim.'
     write_json(root/'summary.json',summary)
-    write_csv(root/'metrics.csv',[{'split':split,**result[split]} for split in ('validation','test')])
+    write_csv(root/'metrics.csv',[{'split':split,**result[split]} for split in splits])
     write_csv(root/'epochs.csv',[{k:v for k,v in h.items() if k not in ('step_losses','validation','learned_gates')} for h in history])
     write_csv(root/'steps.csv',[{'epoch':h['epoch'],**s} for h in history for s in h['step_losses']])
+    test_note = 'Test not scored' if cfg.validation_only else f"Test MRR: {result['test']['MRR']:.6f}"
     (root/'research_analysis.md').write_text(
         f"# {cfg.variant} on FB15k-237\n\nBest epoch: {result['best_epoch']}. "
-        f"Validation MRR: {result['validation']['MRR']:.6f}; test MRR: {result['test']['MRR']:.6f}.\n\n"
+        f"Validation MRR: {result['validation']['MRR']:.6f}; {test_note}.\n\n"
         f"{cfg.epochs} epochs; {cfg.warmup} warmup; {b['optimizer_steps']} updates. "
         f"{cfg.optimizer}, lr{cfg.lr}; {cfg.loss}, L2={cfg.l2_coefficient}. "
         +summary['limitation'],encoding='utf-8')
