@@ -1,0 +1,14 @@
+protocol: e0_recovery_pilots_v1
+epochs: 5
+candidates:
+  A_lower_lr:
+    lr: 0.01
+    l2_coefficient: 0.01
+  B_lower_lr_no_l2:
+    lr: 0.01
+    l2_coefficient: 0.0
+  C_original_lr_no_l2:
+    lr: 0.5
+    l2_coefficient: 0.0
+run:
+  tag: e0_recovery_pilots_v1

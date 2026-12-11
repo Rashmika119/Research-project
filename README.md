@@ -1,3 +1,9 @@
+# E0 recovery workflow
+
+The original E0 configuration collapsed. Use **notebooks/e0_recovery_pilots.ipynb**
+for validation-only diagnostic candidates controlled by **baseline_pilots.yaml**.
+See [recovery protocol](docs/E0_RECOVERY.md). No new final configuration is yet approved by measured GPU results.
+
 # Controlled experiment branch
 
 Use **notebooks/experiment.ipynb** and **experiment_config.yaml**.

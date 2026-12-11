@@ -13,3 +13,6 @@ relation text; only E5 has gates. E1/E2 use matched additive entity fusion.
 Legacy baseline/comparison notebooks are retained for regression compatibility;
 use experiment.ipynb for this branch's research run. No real training during edits.
 Keep main unchanged. Commit experiment work only to its corresponding branch.
+
+## Authorized E0 recovery
+The user explicitly authorized establishing a working baseline. Separate baseline_pilots.yaml and notebooks/e0_recovery_pilots.ipynb permit controlled full-dataset pilot training for this task, including explicit local CPU diagnosis. Do not claim CPU evidence verifies CUDA. Keep test scoring disabled in pilots and final experiment_config.yaml unchanged until evidence supports promotion. See docs/E0_RECOVERY.md.
