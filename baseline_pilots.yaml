@@ -1,5 +1,5 @@
-protocol: e0_recovery_pilots_v1
-epochs: 5
+protocol: e0_recovery_confirmation_20_v1
+epochs: 20
 candidates:
   A_lower_lr:
     lr: 0.01
@@ -7,8 +7,5 @@ candidates:
   B_lower_lr_no_l2:
     lr: 0.01
     l2_coefficient: 0.0
-  C_original_lr_no_l2:
-    lr: 0.5
-    l2_coefficient: 0.0
 run:
-  tag: e0_recovery_pilots_v1
+  tag: e0_recovery_confirmation_20_v1

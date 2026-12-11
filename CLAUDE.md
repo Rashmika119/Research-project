@@ -16,3 +16,5 @@ Keep main unchanged. Commit experiment work only to its corresponding branch.
 
 ## Authorized E0 recovery
 The user explicitly authorized establishing a working baseline. Separate baseline_pilots.yaml and notebooks/e0_recovery_pilots.ipynb permit controlled full-dataset pilot training for this task, including explicit local CPU diagnosis. Do not claim CPU evidence verifies CUDA. Keep test scoring disabled in pilots and final experiment_config.yaml unchanged until evidence supports promotion. See docs/E0_RECOVERY.md.
+
+Active recovery stage: A/B twenty-epoch confirmation, new tag e0_recovery_confirmation_20_v1. Five-epoch GPU evidence is recorded in docs/E0_RECOVERY_EVIDENCE.md. Do not resume five-epoch checkpoints into this stage or claim twenty-epoch results before execution.

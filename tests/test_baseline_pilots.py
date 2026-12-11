@@ -21,8 +21,13 @@ class PilotTests(unittest.TestCase):
         protocol = yaml.safe_load(Path('baseline_pilots.yaml').read_text())
         a = pilot_config(protocol, 'A_lower_lr', 'unused')
         b = pilot_config(protocol, 'B_lower_lr_no_l2', 'unused')
-        self.assertEqual((a.lr,a.l2_coefficient,a.epochs,a.eval_every),(.01,.01,5,1))
+        self.assertEqual((a.lr,a.l2_coefficient,a.epochs,a.eval_every),(.01,.01,20,1))
         self.assertEqual(b.l2_coefficient,0)
+        self.assertEqual(list(protocol['candidates']), ['A_lower_lr','B_lower_lr_no_l2'])
+        self.assertEqual(protocol['run']['tag'], 'e0_recovery_confirmation_20_v1')
+        from training.ablation_study import budget
+        self.assertEqual(budget(a)['optimizer_steps'],1140)
+        self.assertEqual(budget(b)['optimizer_steps'],1140)
         self.assertTrue(a.baseline_pilot)
         self.assertEqual((make_config().lr,make_config().epochs),(.5,100))
 

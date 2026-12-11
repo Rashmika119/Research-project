@@ -1,7 +1,7 @@
 # E0 recovery workflow
 
 The original E0 configuration collapsed. Use **notebooks/e0_recovery_pilots.ipynb**
-for validation-only diagnostic candidates controlled by **baseline_pilots.yaml**.
+for two fresh **20-epoch A/B confirmation runs**, controlled by **baseline_pilots.yaml**. The new run tag preserves the completed five-epoch results.
 See [recovery protocol](docs/E0_RECOVERY.md). No new final configuration is yet approved by measured GPU results.
 
 # Controlled experiment branch

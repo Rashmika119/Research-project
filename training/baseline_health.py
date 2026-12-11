@@ -35,4 +35,4 @@ def assess(result):
     return {'screen_passed': bool(learning), 'validation_mrr': v['MRR'],
             'initial_validation_mrr': initial['MRR'], 'best_epoch': result['best_epoch'],
             'health': h, 'test_evaluated': False,
-            'interpretation': 'Candidate only; requires longer confirmation and GPU verification.'}
+            'interpretation': 'Candidate only; confirm over the longer budget. Execution device is recorded in environment.'}

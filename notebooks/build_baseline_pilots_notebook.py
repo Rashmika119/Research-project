@@ -5,7 +5,7 @@ def notebook():
     n = experiment()
     def cell(i, text):
         n['cells'][i]['source'] = text.strip() + '\n'
-    cell(0, "# E0 recovery pilots\nFresh full-FB15k-237 runs; unchanged RGAT architecture. Validation only; no test scoring. Root baseline_pilots.yaml controls candidates. A screening pass is provisional, not a final result.")
+    cell(0, "# E0 recovery: 20-epoch confirmation\nA and B each start from scratch for 20 epochs in new output folders. Fresh full-FB15k-237 runs; unchanged RGAT architecture. Validation only; no test scoring. Root baseline_pilots.yaml controls candidates. A screening pass is provisional, not a final result.")
     cell(3, '## 2. Fetch E0, mount Drive and install dependencies')
     cell(4, n['cells'][4]['source'].replace('experiment_config.yaml', 'baseline_pilots.yaml').replace('latest pushed main', 'latest pushed E0 branch'))
     cell(6, """import json
@@ -43,7 +43,7 @@ for candidate in protocol['candidates']:
         rows.append({'candidate': candidate, **{k:v for k,v in summary.items() if k not in ('settings','environment','health')}})
         if 'health' in summary: print(candidate, summary['health'])
 display(pd.DataFrame(rows))
-print('Do not promote settings automatically. Confirm a healthy candidate for 20 epochs, then 100 epochs from scratch. Use new YAML run tags and output directories for changed budgets. GPU verification is separate from CPU evidence.')
+print('Do not promote settings automatically. Compare A and B over the complete 20 epochs, then confirm the selected configuration for 100 epochs from scratch. Use new YAML run tags and output directories for changed budgets. GPU verification is separate from CPU evidence.')
 """)
     cell(13, '## 7. Plot learning and health')
     cell(14, """import matplotlib.pyplot as plt

@@ -25,3 +25,22 @@ experiments/research/e0_recovery_cpu_v1/B_lower_lr_no_l2 directory.
 
 Run notebooks/e0_recovery_pilots.ipynb on Colab GPU for actual candidate evidence.
 No settings have been promoted to the final study based on this failed CPU run.
+
+## Completed five-epoch GPU pilots (user-provided notebook)
+
+Source: Desktop/e0_recovery_pilots.ipynb saved outputs, code d3be733, Tesla T4,
+Python3.13.18/PyTorch2.14.1+cu130. Full FB15k-237, seed0, unchanged architecture.
+All three completed 285 updates. Test scoring was disabled.
+
+| Candidate | LR | L2 | Validation MRR | Hits@1 | Hits@10 | ReLU zero fraction | Mean ties |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 0.01 | 0.01 | 0.091623 | 0.060336 | 0.140034 | 0.216956 | 1.026861 |
+| B | 0.01 | 0 | 0.110268 | 0.042258 | 0.243085 | 0.028190 | 1.026404 |
+| C | 0.5 | 0 | 0.003582 | 0.001625 | 0.002595 | 0.979622 | 1861.324219 |
+
+All selected epoch5. A/B passed the preliminary screen, C failed. This confirms
+five-epoch GPU execution; it does not establish 20/100-epoch stability. Lower LR
+restored learning even with original L2. Disabling L2 alone at LR0.5 was inadequate.
+B leads on MRR/Hits@10, but A leads on Hits@1. Keep both for longer confirmation.
+The notebook's legacy phrase 'requires GPU verification' is superseded by this
+actual GPU evidence; the assessment wording now refers to the recorded device.
