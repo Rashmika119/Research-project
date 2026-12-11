@@ -5,7 +5,7 @@ def notebook():
     n = experiment()
     def cell(i, text):
         n['cells'][i]['source'] = text.strip() + '\n'
-    cell(0, "# E0 recovery: 20-epoch confirmation\nA and B each start from scratch for 20 epochs in new output folders. Fresh full-FB15k-237 runs; unchanged RGAT architecture. Validation only; no test scoring. Root baseline_pilots.yaml controls candidates. A screening pass is provisional, not a final result.")
+    cell(0, "# E0: 100-epoch confirmation\nB only, from scratch on FB15k-237. AdaGrad LR 0.01, no L2. Validation only. See baseline_pilots.yaml.")
     cell(3, '## 2. Fetch E0, mount Drive and install dependencies')
     cell(4, n['cells'][4]['source'].replace('experiment_config.yaml', 'baseline_pilots.yaml').replace('latest pushed main', 'latest pushed E0 branch'))
     cell(6, """import json
@@ -27,7 +27,7 @@ verify_manifest(manifest)
 del data, graph, known, manifest
 print('Pilot outputs:', RUN_ROOT)
 """)
-    cell(9, '## 5. Run independent pilots\nEach candidate starts from scratch in its own directory. Resume only an interrupted run with identical code/config/environment. A diagnosed collapse is recorded and the next candidate runs. Other errors stop execution. No automatic settings changes. Validation every epoch; test is not scored.')
+    cell(9, '## 5. Run independent pilots\nEach candidate starts from scratch in its own directory. Resume only an interrupted run with identical code/config/environment. A diagnosed collapse is recorded and the next candidate runs. Other errors stop execution. No automatic settings changes. Validation, health checks and last.pt every five epochs; test is not scored.')
     cell(10, """for candidate in protocol['candidates']:
     command = [sys.executable, '-u', 'run_baseline_pilots.py', '--config', str(CONFIG_PATH),
                '--candidate', candidate, '--output-dir', str(RUN_ROOT/candidate),
@@ -43,7 +43,7 @@ for candidate in protocol['candidates']:
         rows.append({'candidate': candidate, **{k:v for k,v in summary.items() if k not in ('settings','environment','health')}})
         if 'health' in summary: print(candidate, summary['health'])
 display(pd.DataFrame(rows))
-print('Do not promote settings automatically. Compare A and B over the complete 20 epochs, then confirm the selected configuration for 100 epochs from scratch. Use new YAML run tags and output directories for changed budgets. GPU verification is separate from CPU evidence.')
+print('Review validation MRR and health before selecting final settings.')
 """)
     cell(13, '## 7. Plot learning and health')
     cell(14, """import matplotlib.pyplot as plt
@@ -55,8 +55,10 @@ for candidate in protocol['candidates']:
     x = [h['epoch'] for h in history]
     axes[0].plot(x, [h['data_loss'] for h in history], label=candidate+' data')
     axes[0].plot(x, [h['l2_loss'] for h in history], '--', label=candidate+' L2')
-    axes[1].plot(x, [h['validation']['MRR'] for h in history], label=candidate)
-    axes[2].plot(x, [h['health']['relu_zero_fraction'] for h in history], label=candidate)
+    checked = [h for h in history if 'validation' in h]
+    epochs = [h['epoch'] for h in checked]
+    axes[1].plot(epochs, [h['validation']['MRR'] for h in checked], label=candidate)
+    axes[2].plot(epochs, [h['health']['relu_zero_fraction'] for h in checked], label=candidate)
 for ax, title in zip(axes, ['Separated losses', 'Validation MRR', 'Zero fraction after ReLU']):
     ax.set_title(title); ax.set_xlabel('Epoch'); ax.legend(); ax.grid(alpha=.2)
 plt.tight_layout(); plt.show()

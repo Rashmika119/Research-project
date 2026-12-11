@@ -65,8 +65,8 @@ class ExperimentConfig:
     baseline_pilot: bool = False  # Validation-only diagnosis; never evaluate test labels.
 
     def validate(self):
-        if self.baseline_pilot and (self.variant != "baseline" or self.warmup != 0 or self.eval_every != 1):
-            raise ValueError("Diagnostic pilots require a baseline without warmup and validation every epoch")
+        if self.baseline_pilot and (self.variant != "baseline" or self.warmup != 0):
+            raise ValueError("Diagnostic pilots require a baseline without warmup")
         if self.optimizer not in ('Adam', 'Adagrad') or self.loss not in ('bce', 'regularized_logistic'):
             raise ValueError('Unsupported optimizer or loss')
         if self.l2_coefficient < 0:
@@ -517,7 +517,8 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
             best_mrr, best_epoch = row['validation']['MRR'], epoch
             save('best.pt', epoch)
             print(f'Best validation checkpoint: epoch={best_epoch}, MRR={best_mrr:.6f}', flush=True)
-        save('last.pt', epoch)
+        if not cfg.baseline_pilot or 'validation' in row:
+            save('last.pt', epoch)
         write_json(output / 'history.json', history)
         from training.reports import write_csv
         write_csv(output / 'history.csv', [
@@ -526,7 +527,7 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         if cfg.record_step_losses:
             write_csv(output / 'steps.csv', [dict(epoch=h['epoch'], phase=h['phase'], **s)
                       for h in history for s in h.get('step_losses', [])])
-        if cfg.baseline_pilot:
+        if cfg.baseline_pilot and 'health' in row:
             from training.baseline_health import is_collapsed, BaselineCollapsed
             if is_collapsed(row['health']):
                 write_json(output / 'collapse.json', row)

@@ -19,16 +19,13 @@ class PilotTests(unittest.TestCase):
     def test_protocol_preserves_final_config(self):
         from training.ablation_study import make_config
         protocol = yaml.safe_load(Path('baseline_pilots.yaml').read_text())
-        a = pilot_config(protocol, 'A_lower_lr', 'unused')
         b = pilot_config(protocol, 'B_lower_lr_no_l2', 'unused')
-        self.assertEqual((a.lr,a.l2_coefficient,a.epochs,a.eval_every),(.01,.01,20,1))
-        self.assertEqual(b.l2_coefficient,0)
-        self.assertEqual(list(protocol['candidates']), ['A_lower_lr','B_lower_lr_no_l2'])
-        self.assertEqual(protocol['run']['tag'], 'e0_recovery_confirmation_20_v1')
+        self.assertEqual((b.lr,b.l2_coefficient,b.epochs,b.eval_every),(.01,0,100,5))
+        self.assertEqual(list(protocol['candidates']), ['B_lower_lr_no_l2'])
+        self.assertEqual(protocol['run']['tag'], 'e0_recovery_b_100_v1')
         from training.ablation_study import budget
-        self.assertEqual(budget(a)['optimizer_steps'],1140)
-        self.assertEqual(budget(b)['optimizer_steps'],1140)
-        self.assertTrue(a.baseline_pilot)
+        self.assertEqual(budget(b)['optimizer_steps'],5700)
+        self.assertTrue(b.baseline_pilot)
         self.assertEqual((make_config().lr,make_config().epochs),(.5,100))
 
     def test_health_detects_dead_relu_and_rejects_flat_metrics(self):
@@ -42,9 +39,9 @@ class PilotTests(unittest.TestCase):
     def test_pilot_never_scores_test_and_saves_separate_losses(self):
         import training.research_pipeline as pipeline
         data = tiny_data()
-        cfg = ExperimentConfig(variant='baseline',warmup=0,epochs=1,baseline_pilot=True,
+        cfg = ExperimentConfig(variant='baseline',warmup=0,epochs=5,baseline_pilot=True,
                                lr=.01,optimizer='Adagrad',loss='regularized_logistic',
-                               weight_decay=0.,l2_coefficient=0.,num_negatives=2,eval_every=1,
+                               weight_decay=0.,l2_coefficient=0.,num_negatives=2,eval_every=5,
                                model={'encoder_type':'rgat','scorer_type':'complex','dim':8,
                                       'heads':1,'num_layers':2,'dropout':.2,'num_bases':None})
         original = pipeline.evaluate_filtered
@@ -57,7 +54,8 @@ class PilotTests(unittest.TestCase):
             result = run_experiment(cfg,directory,full_dataset=data)
             self.assertIsNone(result['test'])
             self.assertEqual(len(seen),3)
-            row = result['history'][0]
+            self.assertEqual([r['epoch'] for r in result['history'] if 'validation' in r], [5])
+            row = result['history'][-1]
             self.assertAlmostEqual(row['loss'],row['data_loss']+row['l2_loss'])
             self.assertIn('relu_zero_fraction',row['health'])
             self.assertNotIn('test,',(Path(directory)/'metrics.csv').read_text())

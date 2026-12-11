@@ -17,7 +17,7 @@ def pilot_config(protocol, candidate, raw_dir):
     cfg.lr = float(spec['lr'])
     cfg.l2_coefficient = float(spec['l2_coefficient'])
     cfg.epochs = int(protocol['epochs'])
-    cfg.eval_every = 1
+    cfg.eval_every = int(protocol.get('eval_every', 1))
     cfg.baseline_pilot = True
     if not 1 <= cfg.epochs <= 100 or not 0 < cfg.lr <= .5:
         raise ValueError('Invalid pilot budget/learning rate')

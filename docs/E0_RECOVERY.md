@@ -12,21 +12,13 @@ and root `baseline_pilots.yaml`; section 5 launches separate child processes.
 `experiment_config.yaml` remains the historical six-experiment protocol and is
 NOT silently promoted to an unverified configuration.
 
-The active stage is 20-epoch confirmation of the two successful five-epoch GPU candidates:
-
-| Candidate | AdaGrad LR | Explicit embedding L2 |
-|---|---:|---:|
-| A_lower_lr | 0.01 | 0.01 |
-| B_lower_lr_no_l2 | 0.01 | 0 |
-
-All use full FB15k-237, width32, seed0, batch/micro4831, accumulation1, 10 negatives,
-mean logistic loss, zero weight decay, clip1, float32, no warmup, original ReLU,
-and the same full-graph encoder per optimizer update. Twenty epochs = 1,140 updates per candidate; 2,280 across A and B.
-Each candidate starts from scratch. Settings are experimental candidates.
+Run B_lower_lr_no_l2 from scratch: AdaGrad LR 0.01, no L2 or weight decay,
+full FB15k-237, width 32, seed 0, batch 4831, 10 negatives, mean logistic loss,
+clip 1, no warmup. 100 epochs x 57 updates = 5,700 updates.
 
 ## Evidence
 
-Validation runs before training (diagnostic only) and every epoch. Pilots never
+Validation runs before training (diagnostic only) and every five epochs (health and last.pt follow this schedule). Pilots never
 score the test split. The standard all-known-facts ranking filter still includes
 all splits, as in the existing evaluation protocol. Checkpoint selection uses
 scheduled validation MRR only. Reports include data loss, explicit L2 loss,
@@ -46,11 +38,7 @@ entities. This is a predeclared sanity screen, NOT a statistical test or a final
 convergence claim. Inspect all epochs: a single good checkpoint is insufficient
 if later training is unstable. Rank candidates by validation and health, not test.
 
-This stage confirms A and B for 20 epochs. Then confirm the selected candidate
-for 100 epochs, each from scratch
-with a new YAML run tag/output directory. GPU verification is required before
-claiming a reliable Colab configuration. Only then explicitly amend the final
-common study settings across all six branches. Keep the failed study separate.
+Review GPU evidence before changing the common study settings across all six branches. Keep the failed study separate.
 One seed does not establish statistical robustness.
 
 ## CLI
@@ -77,10 +65,7 @@ notebook must not present it as GPU evidence.
 
 Use the same notebooks/e0_recovery_pilots.ipynb. In a fresh Colab GPU session,
 rerun setup so it fetches the current E0 branch and baseline_pilots.yaml.
-Verify epochs=20, exactly A and B, and run tag e0_recovery_confirmation_20_v1.
-Outputs go to MyDrive/Research/controlled_ablation/e0_recovery_confirmation_20_v1/.
-No five-epoch checkpoint is loaded. Resume flags apply only to interruptions of
-these new twenty-epoch runs. Existing five-epoch Drive outputs are preserved.
+Verify epochs=100 and tag e0_recovery_b_100_v1. Resume only within this new directory. Use the updated notebook for plotting.
 
 ## What L2 means here
 
@@ -91,4 +76,4 @@ normalized by table size, and optimizer weight decay is zero. A uses lambda=0.01
 B uses lambda=0. Neither the architecture nor dropout differs between A and B.
 The penalty discourages large input embeddings; it can help generalization but
 can also suppress useful learning. Five epochs favor B on MRR/Hits@10, while A
-has higher Hits@1. Twenty epochs test whether that ordering and stability persist.
+has higher Hits@1. At epoch 20 B led all four validation metrics (MRR 0.138448 vs 0.109125).
