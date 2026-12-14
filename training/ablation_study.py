@@ -33,8 +33,9 @@ def make_config(path=DEFAULT_CONFIG, raw_dir=None, text_dir=None):
             or cfg.variant != VARIANTS[p['experiment']] or cfg.model['dim'] != 32
             or cfg.train_batch_size != 4831 or cfg.micro_batch_size != 4831 or cfg.accumulation_steps != 1
             or cfg.epochs != 100 or cfg.warmup != (10 if p['experiment'] >= 4 else 0)
-            or cfg.optimizer != 'Adagrad' or cfg.lr != .5 or cfg.loss != 'regularized_logistic'
-            or cfg.l2_coefficient != .01 or cfg.weight_decay != 0):
+            or cfg.optimizer != 'Adagrad' or cfg.lr != .01 or cfg.loss != 'regularized_logistic'
+            or cfg.l2_coefficient != 0 or not cfg.validation_only
+            or cfg.eval_every != 5 or cfg.num_negatives != 10 or cfg.weight_decay != 0):
         raise ValueError('Configuration violates the controlled six-experiment protocol')
     return cfg
 

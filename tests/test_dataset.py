@@ -38,7 +38,7 @@ class SubsetTests(unittest.TestCase):
         if not all((Path('data/raw/fb15k237') / f'{split}.txt').exists()
                    for split in ('train', 'valid', 'test')):
             self.skipTest('Full dataset not present; no download in offline checks')
-        from training.final_study import verify_manifest
+        from training.ablation_study import verify_manifest
         try:
             data, graph, known, manifest = prepare_data('data/raw/fb15k237', 0, 0)
         except PermissionError as error:

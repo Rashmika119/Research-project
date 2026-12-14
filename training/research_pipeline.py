@@ -62,6 +62,7 @@ class ExperimentConfig:
     deterministic: bool = True
     selection_policy: str = 'scheduled_only'
     record_step_losses: bool = True
+    validation_only: bool = False
 
     def validate(self):
         if self.optimizer not in ('Adam', 'Adagrad') or self.loss not in ('bce', 'regularized_logistic'):
@@ -477,7 +478,8 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
             best_mrr, best_epoch = row['validation']['MRR'], epoch
             save('best.pt', epoch)
             print(f'Best validation checkpoint: epoch={best_epoch}, MRR={best_mrr:.6f}', flush=True)
-        save('last.pt', epoch)
+        if not cfg.validation_only or 'validation' in row:
+            save('last.pt', epoch)
         write_json(output / 'history.json', history)
         from training.reports import write_csv
         write_csv(output / 'history.csv', [
@@ -491,7 +493,8 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         raise ValueError('Best checkpoint belongs to a different run')
     load_model_state(model, chosen['model_state'])
     progress.update(phase='selected_checkpoint_evaluation', operation='evaluation')
-    validation, test = evaluate(data.valid), evaluate(data.test)
+    validation = evaluate(data.valid)
+    test = None if cfg.validation_only else evaluate(data.test)
     result = {'status': 'complete', 'run_id': run_id, 'settings': asdict(cfg),
               'configuration': identifier, 'architecture': cfg.variant,
               'initialization': 'scratch', 'baseline_checkpoint_used': False,
