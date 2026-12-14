@@ -1,3 +1,5 @@
+[E2 and E3: architecture, corrected settings and Colab guide](docs/E2_E3_RUN_GUIDE.md)
+
 # Controlled experiment branch
 
 Use **notebooks/experiment.ipynb** and **experiment_config.yaml**.

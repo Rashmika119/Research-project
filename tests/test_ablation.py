@@ -129,12 +129,14 @@ class AblationTests(unittest.TestCase):
         first=next(h['epoch'] for h in history if h['epoch']>cfg.warmup and 'validation' in h)
         result={'settings':asdict(cfg),'status':'complete','candidate_entities':COUNTS[0],
                 'ranking_policy':'average_exact_ties','final_epoch':100,'optimizer_steps':5700,
-                'history':history,'best_epoch':first,'validation':metrics,'test':metrics,
+                'history':history,'best_epoch':first,'validation':metrics,'test':None,
                 'duration_seconds':1.,'architecture_diagnostics':{},'dataset_sha256':'fixture',
                 'manifest_sha256':'fixture','environment':{},'numerical_policy':{},
                 'subset_statistics':dict(zip(('entities','relations','train_triples','valid_triples','test_triples'),COUNTS))}
         with tempfile.TemporaryDirectory() as directory, patch('matplotlib.figure.Figure.savefig'):
+            self.assertEqual((cfg.lr,cfg.l2_coefficient,cfg.eval_every,cfg.validation_only),(.01,0,5,True))
             summary=report(directory,result)
+            self.assertNotIn('test,',(Path(directory)/'metrics.csv').read_text())
             self.assertEqual(summary['budget']['optimizer_steps'],5700)
             self.assertEqual(len((Path(directory)/'steps.csv').read_text().splitlines()),5701)
             result['optimizer_steps']=5699
