@@ -48,7 +48,7 @@ del data,graph,known_train,manifest
 ''')
     setcell(9,'''## 5. Train the structural baseline
 AdaGrad LR 0.01, no L2, no warmup. Each epoch has 57 updates (5,700 total).
-Check initial embedding health, then validate and save last.pt every five epochs.
+Record initial validation, then validate and save last.pt every five epochs.
 Highest scheduled validation MRR selects best.pt. Resume only with matching code,
 settings, data, environment and run tag.
 ''')

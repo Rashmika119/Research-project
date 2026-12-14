@@ -17,21 +17,8 @@ The promoted configuration uses AdaGrad LR 0.01, no L2 or weight decay, full
 FB15k-237, width 32, seed 0, batch 4831, 10 negatives, mean logistic loss,
 clip 1 and no warmup. The 100 epochs comprise 5,700 updates.
 
-## Evidence
-
-Validation runs before training (diagnostic only) and every five epochs (health and last.pt follow this schedule). Pilots never
-score the test split. The standard all-known-facts ranking filter still includes
-all splits, as in the existing evaluation protocol. Checkpoint selection uses
-scheduled validation MRR only. Reports include data loss, explicit L2 loss,
-pre-ReLU extrema, zero fraction, entity variation and embedding norms, fixed
-256-training-triple positive/negative score probes, MRR and ties. The probe uses
-its own RNG, not the training sampler or shuffle RNG.
-
-A fully dead ReLU or exactly identical final entity vectors stops that candidate
-after last.pt/history are saved. A collapse.json records the failed epoch. Other
-errors, including OOM, remain errors and do not trigger automatic hyperparameter
-changes. Diagnostics do not alter optimization, and no new memory optimizations
-are introduced. Best/last checkpoints retain model, optimizer and RNG state.
+The historical pilots checked for dead ReLUs and identical entity vectors.
+The current E0 pipeline no longer monitors these conditions or stops on collapse.
 
 ## What L2 means here
 

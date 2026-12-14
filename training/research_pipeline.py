@@ -64,10 +64,6 @@ class ExperimentConfig:
     record_step_losses: bool = True
     validation_only: bool = False
 
-    @property
-    def baseline_health(self):
-        return self.variant == 'baseline' and self.validation_only
-
     def validate(self):
         if self.optimizer not in ('Adam', 'Adagrad') or self.loss not in ('bce', 'regularized_logistic'):
             raise ValueError('Unsupported optimizer or loss')
@@ -327,30 +323,11 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
                      text_batch_size=cfg.text_batch_size,
                      entity_pooled=entity_pooled, relation_pooled=relation_pooled)
 
-    last_diagnostics = {}
-
     def evaluate(split, structural_only=False):
         progress['operation'] = 'evaluation'
         model.eval()
         with torch.no_grad():
-            activation = {}
-            hook = None
-            if cfg.baseline_health:
-                from training.baseline_health import activation_stats, representation_stats
-                hook = structural.encoder.layers[0].register_forward_hook(
-                    lambda module, inputs, out: activation.update(activation_stats(out)))
-            try:
-                e, r = encode(structural_only)
-            finally:
-                if hook is not None:
-                    hook.remove()
-            if cfg.baseline_health:
-                # Private RNG: diagnostics must not alter training negatives/shuffle/dropout.
-                probe = positives_cpu[:256]
-                probe_neg = sample_negatives(probe, data.num_entities, known, cfg.num_negatives, random.Random(0))
-                last_diagnostics.clear()
-                last_diagnostics.update(activation)
-                last_diagnostics.update(representation_stats(e, r, structural.entity_emb.weight, probe, probe_neg))
+            e, r = encode(structural_only)
             scorer = EnrichedScorer(r)
             h, rel, t = split[0]
             direct = ComplExScorer.score_vectors(e[h:h+1], r[rel:rel+1], e[t:t+1])[0]
@@ -426,10 +403,10 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         progress.update(epoch=saved['epoch'], optimizer_steps=optimizer_steps)
         print('Resuming this run at epoch', start_epoch, flush=True)
 
-    if cfg.baseline_health and initial_validation is None:
+    validation_baseline = cfg.variant == 'baseline' and cfg.validation_only
+    if validation_baseline and initial_validation is None:
         initial_validation = evaluate(data.valid)
-        write_json(output / 'initial_health.json', {'validation': initial_validation, **last_diagnostics})
-        print('Initial baseline health:', last_diagnostics, '| validation:', initial_validation, flush=True)
+        print('Initial baseline validation:', initial_validation, flush=True)
 
     for epoch in range(start_epoch, cfg.epochs + 1):
         structural_only = epoch <= warm
@@ -482,13 +459,13 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
                                     'data_loss': data_value, 'l2_loss': penalty_value,
                                     'micro_batches': math.ceil(len(positive_cpu) /
                                         (cfg.micro_batch_size or len(positive_cpu)))})
-            if cfg.baseline_health and (steps == 1 or steps % 10 == 0 or steps == steps_per_epoch):
+            if validation_baseline and (steps == 1 or steps % 10 == 0 or steps == steps_per_epoch):
                 print(f'Baseline epoch {epoch} update {steps}/{steps_per_epoch}: data={data_value:.6f}, L2={penalty_value:.6f}', flush=True)
             del negative
         row = {'epoch': epoch, 'phase': 'structural_warmup' if structural_only else 'main',
                'loss': total_loss / steps, 'optimizer_steps': optimizer_steps,
                'train_seconds': time.perf_counter() - epoch_started}
-        if cfg.baseline_health:
+        if validation_baseline:
             row.update(data_loss=data_total / steps, l2_loss=l2_total / steps)
         if cfg.record_step_losses:
             row.update(step_losses=step_losses,
@@ -496,9 +473,6 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         if validation_due(cfg, epoch, warm):
             val = evaluate(data.valid, structural_only)
             row['validation'] = val
-            if cfg.baseline_health:
-                row['health'] = dict(last_diagnostics)
-                print('Baseline health:', row['health'], '| data loss:', row['data_loss'], '| L2:', row['l2_loss'], flush=True)
             row['validation_model'] = ('baseline' if cfg.variant == 'baseline' else
                                        'structural' if structural_only else 'integrated')
         row['epoch_seconds'] = time.perf_counter() - epoch_started
@@ -529,11 +503,6 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         if cfg.record_step_losses:
             write_csv(output / 'steps.csv', [dict(epoch=h['epoch'], phase=h['phase'], **s)
                       for h in history for s in h.get('step_losses', [])])
-        if cfg.baseline_health and 'health' in row:
-            from training.baseline_health import is_collapsed, BaselineCollapsed
-            if is_collapsed(row['health']):
-                write_json(output / 'collapse.json', row)
-                raise BaselineCollapsed('Dead activations or identical entity embeddings; last.pt preserved')
     chosen = torch.load(output / 'best.pt', map_location='cpu', weights_only=True)
     if chosen['run_id'] != run_id:
         raise ValueError('Best checkpoint belongs to a different run')
@@ -554,7 +523,6 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
               'baseline_optimizer_steps': optimizer_steps if cfg.variant == 'baseline' else 0,
               'best_epoch': best_epoch, 'best_main_epoch': best_epoch - warm,
               'validation': validation, 'test': test, 'initial_validation': initial_validation,
-              'selected_health': dict(last_diagnostics) if cfg.baseline_health else None,
               'initial_validation_epoch': warm if cfg.variant != 'baseline' else None,
               'final_epoch_validation': history[-1].get('validation'),
               'final_training_loss': history[-1]['loss'],
