@@ -23,16 +23,3 @@ def representation_stats(e, r, inputs, positives, negatives):
 
 def is_collapsed(health):
     return health['relu_zero_fraction'] == 1. or health['entity_max_difference'] == 0.
-
-def assess(result):
-    h = result['selected_health']
-    v = result['validation']
-    initial = result['initial_validation']
-    # Predeclared screening rule, not a significance test or guarantee of convergence.
-    learning = (not is_collapsed(h) and v['MRR'] > initial['MRR']
-                and v['Hits@10'] > initial['Hits@10']
-                and v['Mean_tied_candidates'] / result['candidate_entities'] < .01)
-    return {'screen_passed': bool(learning), 'validation_mrr': v['MRR'],
-            'initial_validation_mrr': initial['MRR'], 'best_epoch': result['best_epoch'],
-            'health': h, 'test_evaluated': False,
-            'interpretation': 'Candidate only; confirm over the longer budget. Execution device is recorded in environment.'}

@@ -23,7 +23,7 @@ epoch. No learned recovery result is claimed. No test scoring was performed.
 This machine has no CUDA GPU. Local artifacts are retained under the gitignored
 experiments/research/e0_recovery_cpu_v1/B_lower_lr_no_l2 directory.
 
-Run notebooks/e0_recovery_pilots.ipynb on Colab GPU for actual candidate evidence.
+For new E0 runs use notebooks/experiment.ipynb. The original GPU evidence follows.
 No settings have been promoted to the final study based on this failed CPU run.
 
 ## Completed five-epoch GPU pilots (user-provided notebook)
