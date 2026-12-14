@@ -1,18 +1,11 @@
-# E0 recovery workflow
+# E0 structural baseline
 
-The original E0 configuration collapsed. Use **notebooks/e0_recovery_pilots.ipynb**
-for **100 epochs of B only** using **baseline_pilots.yaml**. Open the updated notebook for sparse validation plots.
-See [recovery protocol](docs/E0_RECOVERY.md). No new final configuration is yet approved by measured GPU results.
+[Open the primary Colab notebook](https://colab.research.google.com/github/Rashmika119/Research-project/blob/experiment/e0-structural-baseline/notebooks/experiment.ipynb).
+Use a fresh GPU runtime. Run setup, verify the printed SHA and root
+experiment_config.yaml, then run section 5 for full training. Sections 6 and 7
+display and regenerate validation reports. Offline checks: python run_static_checks.py.
 
-# Controlled experiment branch
-
-Use **notebooks/experiment.ipynb** and **experiment_config.yaml**.
-The notebook fetches the experiment branch named in its setup cell and passes
-its root YAML to run_experiment.py. Push changes, start a fresh Colab session,
-run setup/verification then section5. Check the printed branch,commit,YAML,budget.
-Use the same commit/config/packages/tag to resume; a new tag for changed settings.
-
-See [experiment definitions](docs/EXPERIMENTS.md). No research training runs during
-implementation checks. Run `python run_static_checks.py` for offline checks.
-Main's two older launchers/notebooks are retained for regression compatibility;
-they are not the active pipeline for this branch.
+The primary run uses the successful [recovery B settings](docs/E0_RECOVERY.md).
+Its new Drive tag is controlled_fb15k237_e0_width32_seed0_validation_v2_run1.
+The completed recovery evidence remains separate; no rerun is needed to retain it.
+See [training and evaluation](docs/EXPERIMENTS.md) for checkpoint details.

@@ -16,7 +16,7 @@ class PilotTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls): torch.set_num_threads(1)
 
-    def test_protocol_preserves_final_config(self):
+    def test_primary_protocol_matches_successful_recovery(self):
         from training.ablation_study import make_config
         protocol = yaml.safe_load(Path('baseline_pilots.yaml').read_text())
         b = pilot_config(protocol, 'B_lower_lr_no_l2', 'unused')
@@ -26,7 +26,10 @@ class PilotTests(unittest.TestCase):
         from training.ablation_study import budget
         self.assertEqual(budget(b)['optimizer_steps'],5700)
         self.assertTrue(b.baseline_pilot)
-        self.assertEqual((make_config().lr,make_config().epochs),(.5,100))
+        primary = make_config(raw_dir='unused')
+        self.assertTrue(primary.validation_only and primary.baseline_health)
+        b.baseline_pilot = False
+        self.assertEqual(primary, b)
 
     def test_health_detects_dead_relu_and_rejects_flat_metrics(self):
         h = activation_stats(torch.tensor([[-1.,-2.],[-3.,-4.]]))
@@ -39,7 +42,7 @@ class PilotTests(unittest.TestCase):
     def test_pilot_never_scores_test_and_saves_separate_losses(self):
         import training.research_pipeline as pipeline
         data = tiny_data()
-        cfg = ExperimentConfig(variant='baseline',warmup=0,epochs=5,baseline_pilot=True,
+        cfg = ExperimentConfig(variant='baseline',warmup=0,epochs=5,validation_only=True,
                                lr=.01,optimizer='Adagrad',loss='regularized_logistic',
                                weight_decay=0.,l2_coefficient=0.,num_negatives=2,eval_every=5,
                                model={'encoder_type':'rgat','scorer_type':'complex','dim':8,

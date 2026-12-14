@@ -1,58 +1,26 @@
-# Controlled FB15k-237 experiments
+# E0 training and evaluation
 
-Each branch loads experiment_config.yaml and runs notebooks/experiment.ipynb.
-The notebook fetches its own branch and records the exact resolved SHA. Use the
-recorded SHA in REPO_REF when resuming after a branch changes. New settings or
-source require a fresh run tag. All trainable weights start from scratch; no
-baseline checkpoint transfer. Actual frozen pretrained RoBERTa is mandatory.
+The primary launcher is notebooks/experiment.ipynb on experiment/e0-structural-baseline.
+It loads experiment_config.yaml and runs run_experiment.py.
 
-## Common settings
+Full FB15k-237 has 14,541 entities and 237 relations. Only the 272,115 training
+triples and their inverses form the graph. Trainable entity embeddings pass
+through two one-head RGAT layers with ReLU and dropout 0.2 between them.
+ComplEx uses width 32 (16 complex dimensions) and trainable relation embeddings.
+There is no text encoder, refinement pass or warmup.
 
-Full FB15k-237:14541 entities,237 relations,272115/17535/20466 splits;
-544230 train-plus-inverse edges,474 message relation types. Packed real width32
-means16 complex coordinates. Seed0,100 epochs,10 negatives,AdaGrad lr.5,
-mean logistic over all positive/negative examples plus .01 times squared norms
-of complete input entity/relation tables. Optimizer weight_decay0,clip1,float32,
-strict determinism,native JIT disabled. No scheduler or early stopping.
-Batch4831,micro4831,accumulation1:57 updates/epoch,last1579,5700 total.
-Validation every5 and at final epoch; eval batch512. Text batch256,length64,
-frozen RoBERTa masked-mean pooling,trainable768-to32 projection with dropout.1.
-RGAT:2 layers,1 head,dropout.2; ReLU/dropout after L1 only.
+Seed 0, float32, AdaGrad LR 0.01, no weight decay, gradient clipping 1.0.
+The mean logistic objective has zero explicit L2. Each update encodes the full
+graph for up to 4,831 positive triples and ten negatives per positive. The last
+batch has 1,579 positives. 100 epochs give 57 updates each and 5,700 in total.
 
-## Architectures
+Initial validation is diagnostic only. Every five epochs the runner checks
+embedding health, evaluates filtered validation ranks with average ties and
+saves last.pt. A dead ReLU or identical entity vectors stop training with
+collapse.json. The best scheduled validation MRR selects best.pt. Test queries
+are not scored. Known facts from all splits are used for filtering.
 
-G is the SAME two-layer RGAT in both executions. H=G(E0).
-Text projections TE,TR use the same trainable projection within each model.
-E0: Efinal=H,Rfinal=R0; no text or refinement; no warmup.
-E1: one trainable linear32-to768 projected prompt token from H (entities) or R0
-(relations), prepended to each description. RoBERTa weights frozen/eval; gradients
-flow through its operations to the prompt and graph. Pool original unmasked text
-positions (including special tokens), excluding prompt/padding. U=H+TE;
-Efinal=G(U),Rfinal=R0+TR. No residual, gates or warmup; no static text cache.
-E2: independent cached text; U=H+TE; Efinal=G(U),Rfinal=R0+TR; no warmup/gates.
-E3: same as E2 but Efinal=U+G(U); no warmup/gates.
-E4: same as E3;10 structural warmup+90 integrated epochs, same AdaGrad state.
-E5:10 warmup+90 integrated; U=H+tanh(gE)*TE; Efinal=U+tanh(gF)*G(U);
-Rfinal=R0+tanh(gR)*TR. Raw scalar gates initialized.01.
-
-E1 is the approved matched soft-prompt comparison, not an exact reproduction of
-the historical architecture that omitted additive fusion. All text models include
-relation text before gates are introduced. E2/E3 isolate residual addition;
-E3/E4 isolate warmup; E4/E5 introduce all three gates together (not individually).
-First eligible checkpoint epoch5 for E0-E3;15 for E4/E5. Warmup and boundary
-metrics are diagnostics. Test only the validation-selected checkpoint.
-
-## Compute and evidence
-
-Same full-graph encoding per optimizer update as main. No larger-batch proposal,
-neighbor sampling, checkpointing or mixed precision was introduced. Main's existing
-independent frozen feature cache is retained for E2-E5. Encoder executions:
-E0=5700;E1/E2/E3=11400;E4/E5=10830. E4/E5 updates:570 warmup+5130 integrated.
-Sharing weights does not remove the second pass's compute or activations.
-E1 stores differentiable LM activations across text batches and may exceed GPU
-capacity. OOM must be reported, never silently change its architecture or budget.
-One seed cannot establish statistical significance. No new research results are
-claimed. Offline mocked/derivative checks do not certify full GPU feasibility.
-
-Old main pipelines remain available for compatibility but are not the active
-experiment. Their datasets/settings must not be mistaken for experiment_config.yaml.
+Drive outputs: MyDrive/Research/controlled_ablation/<run tag>/runs/.
+Check run/history.json, run/results.json, metrics.csv and summary.json.
+Resume from run/last.pt only under the same SHA, environment, data and settings.
+Use a new tag for changed settings. See [recovery evidence](E0_RECOVERY.md).

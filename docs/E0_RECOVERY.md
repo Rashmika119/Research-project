@@ -4,13 +4,14 @@ The original T4 run has a confirmed dead-ReLU failure at epochs 5 and 100:
 all first-layer outputs are negative, ReLU is entirely zero, and all final entity
 vectors are identical. Preserve its artifacts. Do not resume it for recovery.
 
-## Entry points
+## Historical recovery protocol
 
-Open `notebooks/e0_recovery_pilots.ipynb` from `experiment/e0-structural-baseline`
-in a fresh Colab GPU runtime. Run sections 1-6. The notebook fetches this branch
-and root `baseline_pilots.yaml`; section 5 launches separate child processes.
-`experiment_config.yaml` remains the historical six-experiment protocol and is
-NOT silently promoted to an unverified configuration.
+The successful B run reached validation MRR 0.185257 and Hits@10 0.334873 at
+epoch 100. Its settings are now the primary defaults in experiment_config.yaml.
+Use notebooks/experiment.ipynb for new runs. The recovery notebook and
+baseline_pilots.yaml are retained for reproducing the pilot separately.
+For historical source and checkpoints use the original recorded SHA and runtime.
+Use a separate output tag for a new recovery run to protect the original files.
 
 Run B_lower_lr_no_l2 from scratch: AdaGrad LR 0.01, no L2 or weight decay,
 full FB15k-237, width 32, seed 0, batch 4831, 10 negatives, mean logistic loss,
@@ -38,7 +39,7 @@ entities. This is a predeclared sanity screen, NOT a statistical test or a final
 convergence claim. Inspect all epochs: a single good checkpoint is insufficient
 if later training is unstable. Rank candidates by validation and health, not test.
 
-Review GPU evidence before changing the common study settings across all six branches. Keep the failed study separate.
+The original recovery tag was e0_recovery_b_100_v1.
 One seed does not establish statistical robustness.
 
 ## CLI
@@ -60,12 +61,6 @@ for completed pilots (test=null). Collapsed pilots have collapse.json and no
 completed result. The notebook plots separate data/L2 losses, MRR and ReLU zeros.
 Local full-dataset CPU evidence, when available, is documented separately; the
 notebook must not present it as GPU evidence.
-
-## Running this stage
-
-Use the same notebooks/e0_recovery_pilots.ipynb. In a fresh Colab GPU session,
-rerun setup so it fetches the current E0 branch and baseline_pilots.yaml.
-Verify epochs=100 and tag e0_recovery_b_100_v1. Resume only within this new directory. Use the updated notebook for plotting.
 
 ## What L2 means here
 
