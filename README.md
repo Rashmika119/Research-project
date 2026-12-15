@@ -1,12 +1,16 @@
-# Controlled experiment branch
+# E4 and E5 warmup experiments
 
-Use **notebooks/experiment.ipynb** and **experiment_config.yaml**.
-The notebook fetches the experiment branch named in its setup cell and passes
-its root YAML to run_experiment.py. Push changes, start a fresh Colab session,
-run setup/verification then section5. Check the printed branch,commit,YAML,budget.
-Use the same commit/config/packages/tag to resume; a new tag for changed settings.
+Open notebooks/experiment.ipynb from this branch in a fresh Colab GPU runtime.
+Verify the branch SHA and experiment_config.yaml. Section 5 starts full training.
+The new validation_v2_run1 tags keep old checkpoints separate.
 
-See [experiment definitions](docs/EXPERIMENTS.md). No research training runs during
-implementation checks. Run `python run_static_checks.py` for offline checks.
-Main's two older launchers/notebooks are retained for regression compatibility;
-they are not the active pipeline for this branch.
+Both start from scratch on FB15k-237 with seed 0, AdaGrad LR 0.01 and no L2.
+The first 570 updates train only the structural model. The next 5,130 use
+cached descriptions and shared RGAT refinement with the same optimizer state.
+E4 adds text and refinement directly. E5 learns separate entity text, relation
+text and refinement gates. See [equations](docs/EXPERIMENTS.md).
+
+Validation and last.pt occur every five epochs. Only integrated results from
+epochs 15 through 100 can select best.pt. Test scoring is disabled. Resume
+with the same revision, settings, data and environment. Sections 6 and 7
+display and regenerate reports. Run python run_static_checks.py offline.

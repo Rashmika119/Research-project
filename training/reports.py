@@ -27,7 +27,7 @@ def export_run(directory, result):
         row.update({'val_' + k: v for k, v in entry.get('validation', {}).items()})
         rows.append(row)
     write_csv(directory / 'history.csv', rows)
-    write_csv(directory / 'metrics.csv', [{'split': split, **result[split]} for split in ('validation', 'test')])
+    write_csv(directory / 'metrics.csv', [{'split': split, **result[split]} for split in ('validation', 'test') if result[split] is not None])
 
 
 

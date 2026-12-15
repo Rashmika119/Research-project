@@ -16,7 +16,8 @@ def notebook():
     setup=n['cells'][4]['source'].replace("REPO_REF = 'main'",f"REPO_REF = {protocol['branch']!r}")
     setup=setup.replace('baseline_config.yaml','experiment_config.yaml').replace('run_baseline_fb15k.py','run_experiment.py')
     setup=setup.replace("Path('/content/drive/MyDrive/Research/fb15k_baseline_300')","Path('/content/drive/MyDrive/Research/controlled_ablation')")
-    setcell(4,setup)
+    setcell(3, '## 2. Fetch the experiment branch, mount Drive and install dependencies')
+    setcell(4,setup.replace('latest pushed main','latest experiment branch'))
     setcell(6,'''import json
 import pandas as pd
 from datetime import datetime
@@ -54,11 +55,10 @@ del data,graph,known_train,manifest
 ''')
     setcell(9,'''## 5. Train this experiment
 Full-graph encoding is recomputed each optimizer update, as on main.
-One scoring batch4831;101? No: FB15k-237 has57 updates/epoch and final batch1579.
-Each completed epoch saves last.pt; validation-selected best.pt is tested at completion.
-E1 computes live prompted RoBERTa with gradient flow to the prompt projection.
-E2-E5 cache only frozen independent pooled text, exactly as main does.
-No automatic precision, batch, graph-sampling or activation-checkpointing fallback.
+Batch size 4,831; 57 updates per epoch; final batch 1,579.
+AdaGrad LR 0.01, no L2. Validate and save last.pt every five epochs. Select best.pt by validation MRR without scoring test triples.
+Epochs 1-10 train the graph only. Epochs 11-100 add cached RoBERTa features and shared RGAT refinement.
+Warmup validation is diagnostic. Epoch 15 is the first eligible best checkpoint.
 Resume requires the same code, YAML, package environment and run tag.
 '''.replace('101? No: ',''))
     setcell(10,'''command=[sys.executable,'-u','run_experiment.py','--config',str(CONFIG_PATH),
@@ -77,7 +77,7 @@ if (EXPERIMENT_DIR/'summary.json').exists():
     display(pd.read_csv(EXPERIMENT_DIR/'metrics.csv'))
     display(Markdown((EXPERIMENT_DIR/'research_analysis.md').read_text()))
     for name in PLOTS:display(Image(filename=str(EXPERIMENT_DIR/(name+'.png'))))
-else:print('No completed report yet; partial results are not final test results.')
+else:print('No completed report yet; training may still be in progress.')
 ''')
     setcell(13,'## 7. Regenerate reports without training')
     setcell(14,'''result_path=EXPERIMENT_DIR/'run/results.json'
