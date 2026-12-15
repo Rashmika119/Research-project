@@ -1,7 +1,7 @@
 experiment: 4
 name: Structural warmup
 branch: experiment/e4-structural-warmup
-protocol: controlled_fb15k237_e4_v1
+protocol: controlled_fb15k237_e4_validation_v2
 config:
   dataset: fb15k237
   variant: e4-structural-warmup
@@ -10,7 +10,7 @@ config:
   warmup: 10
   seed: 0
   subset_seed: 0
-  lr: 0.5
+  lr: 0.01
   weight_decay: 0.0
   num_negatives: 10
   grad_clip: 1.0
@@ -37,8 +37,9 @@ config:
   record_step_losses: true
   optimizer: Adagrad
   loss: regularized_logistic
-  l2_coefficient: 0.01
+  l2_coefficient: 0.0
+  validation_only: true
 runtime:
   disable_native_jit: true
 run:
-  tag: controlled_fb15k237_e4_width32_seed0_v1_run1
+  tag: controlled_fb15k237_e4_width32_seed0_validation_v2_run1
