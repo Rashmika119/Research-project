@@ -2,7 +2,7 @@
 from training.model_factory import build_model
 
 
-ABLATIONS = ('e1-soft-prompt', 'e2-independent-text', 'e3-residual-refinement', 'e4-structural-warmup', 'e5-gated-refinement')
+ABLATIONS = ('e1-soft-prompt', 'e2-independent-text', 'e3-residual-refinement', 'e4-structural-warmup', 'e5-gated-refinement', 'e6-gated-no-warmup')
 ARCHITECTURES = ('shared-c-gated', *ABLATIONS)
 VARIANTS = ARCHITECTURES
 ALL_ARCHITECTURES = ARCHITECTURES

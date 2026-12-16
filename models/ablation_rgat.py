@@ -1,4 +1,4 @@
-"""Controlled E1-E5 variants; one shared encoder, identical relation-text treatment."""
+"""Controlled E1-E6 variants; one shared encoder, identical relation-text treatment."""
 import torch
 from torch import nn
 from models.shared_rgat import SharedStructuralRGAT, SharedRGATRefinement
@@ -12,8 +12,8 @@ class AblationRGAT(SharedRGATRefinement):
         super().__init__(structural, refinement_gated=True, lm_name=lm_name, lm_revision=lm_revision)
         self.variant = variant
         self.soft_prompt = variant == "e1-soft-prompt"
-        self.refinement_gated = variant == "e5-gated-refinement"
-        if variant != 'e5-gated-refinement':
+        self.refinement_gated = variant in ('e5-gated-refinement', 'e6-gated-no-warmup')
+        if not self.refinement_gated:
             for name in ('entity_text_gate', 'relation_text_gate', 'refinement_gate'):
                 delattr(self, name)
         if variant == 'e1-soft-prompt':
@@ -49,7 +49,7 @@ class AblationRGAT(SharedRGATRefinement):
         batch = text_batch_size or len(h)
         te = self.project_text(h, entity_tokens, entity_pooled, batch)
         tr = self.project_text(r, relation_tokens, relation_pooled, batch)
-        gated = self.variant == 'e5-gated-refinement'
+        gated = self.refinement_gated
         u = h + (self.entity_text_gate.tanh() if gated else 1.) * te
         final_r = r + (self.relation_text_gate.tanh() if gated else 1.) * tr
         v = self.structural.refine(u, refinement_edge_index, edge_type)

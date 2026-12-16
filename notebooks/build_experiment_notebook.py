@@ -57,8 +57,8 @@ del data,graph,known_train,manifest
 Full-graph encoding is recomputed each optimizer update, as on main.
 Batch size 4,831; 57 updates per epoch; final batch 1,579.
 AdaGrad LR 0.01, no L2. Validate and save last.pt every five epochs. Select best.pt by validation MRR without scoring test triples.
-Epochs 1-10 train the graph only. Epochs 11-100 add cached RoBERTa features and shared RGAT refinement.
-Warmup validation is diagnostic. Epoch 15 is the first eligible best checkpoint.
+All 100 epochs use cached RoBERTa features and gated shared RGAT refinement.
+Epoch 5 is the first eligible best checkpoint.
 Resume requires the same code, YAML, package environment and run tag.
 '''.replace('101? No: ',''))
     setcell(10,'''command=[sys.executable,'-u','run_experiment.py','--config',str(CONFIG_PATH),
