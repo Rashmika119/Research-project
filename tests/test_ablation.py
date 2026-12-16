@@ -21,12 +21,24 @@ class AblationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):torch.set_num_threads(1)
 
+    def test_e7_contract(self):
+        p=load_protocol()
+        self.assertEqual((p['experiment'],p['branch']), (7,'experiment/e7-gated-l2'))
+        cfg=make_config()
+        self.assertEqual((cfg.variant,cfg.warmup,cfg.l2_coefficient), (VARIANTS[5],10,.01))
+        self.assertEqual(budget(cfg)['optimizer_steps'],5700)
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'invalid.yaml'
+            p['config']['l2_coefficient']=0
+            path.write_text(yaml.safe_dump(p))
+            with self.assertRaises(ValueError):make_config(path)
+
     def test_six_configuration_contracts(self):
         template=load_protocol()
         for i,variant in enumerate(VARIANTS):
             p=copy.deepcopy(template)
             p['experiment']=i
-            p['config'].update(variant=variant,warmup=10 if i>=4 else 0,
+            p['config'].update(variant=variant,l2_coefficient=0,warmup=10 if i>=4 else 0,
                 lm_name='' if i==0 else 'roberta-base',text_dir='' if i==0 else 'data/text/fb15k237')
             with tempfile.TemporaryDirectory() as directory:
                 path=Path(directory)/'config.yaml';path.write_text(yaml.safe_dump(p))
@@ -136,7 +148,7 @@ class AblationTests(unittest.TestCase):
                 'manifest_sha256':'fixture','environment':{},'numerical_policy':{},
                 'subset_statistics':dict(zip(('entities','relations','train_triples','valid_triples','test_triples'),COUNTS))}
         with tempfile.TemporaryDirectory() as directory, patch('matplotlib.figure.Figure.savefig'):
-            self.assertEqual((cfg.lr,cfg.l2_coefficient,cfg.eval_every,cfg.validation_only),(.01,0,5,True))
+            self.assertEqual((cfg.lr,cfg.l2_coefficient,cfg.eval_every,cfg.validation_only),(.01,.01,5,True))
             summary=report(directory,result)
             self.assertNotIn('test,',(Path(directory)/'metrics.csv').read_text())
             self.assertEqual(summary['budget']['optimizer_steps'],5700)

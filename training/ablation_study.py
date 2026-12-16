@@ -15,7 +15,7 @@ VARIANTS = ('baseline','e1-soft-prompt','e2-independent-text','e3-residual-refin
 
 def load_protocol(path=DEFAULT_CONFIG):
     p = yaml.safe_load(Path(path).read_text(encoding='utf-8'))
-    if p['experiment'] not in range(6) or type(p['runtime']['disable_native_jit']) is not bool:
+    if p['experiment'] not in (*range(6), 7) or type(p['runtime']['disable_native_jit']) is not bool:
         raise ValueError('Invalid experiment or backend policy')
     tag = p['run']['tag']
     if not tag or tag in ('.','..') or any(c in tag for c in '/\\'):
@@ -30,13 +30,13 @@ def make_config(path=DEFAULT_CONFIG, raw_dir=None, text_dir=None):
     if text_dir is not None and cfg.variant != 'baseline': cfg.text_dir = str(text_dir)
     cfg.validate()
     if (cfg.dataset != 'fb15k237' or cfg.max_entities != 0 or cfg.seed != 0 or cfg.subset_seed != 0
-            or cfg.variant != VARIANTS[p['experiment']] or cfg.model['dim'] != 32
+            or cfg.variant != VARIANTS[5 if p['experiment'] == 7 else p['experiment']] or cfg.model['dim'] != 32
             or cfg.train_batch_size != 4831 or cfg.micro_batch_size != 4831 or cfg.accumulation_steps != 1
             or cfg.epochs != 100 or cfg.warmup != (10 if p['experiment'] >= 4 else 0)
             or cfg.optimizer != 'Adagrad' or cfg.lr != .01 or cfg.loss != 'regularized_logistic'
-            or cfg.l2_coefficient != 0 or not cfg.validation_only
+            or cfg.l2_coefficient != (0.01 if p['experiment'] == 7 else 0) or not cfg.validation_only
             or cfg.eval_every != 5 or cfg.num_negatives != 10 or cfg.weight_decay != 0):
-        raise ValueError('Configuration violates the controlled six-experiment protocol')
+        raise ValueError('Configuration violates the controlled ablation protocol')
     return cfg
 
 
@@ -62,6 +62,7 @@ def main():
     parser.add_argument('--raw-dir')
     parser.add_argument('--text-dir')
     parser.add_argument('--cache-dir',default='data/cache/pooled_text')
+    parser.add_argument('--pause-at-30',action='store_true')
     parser.add_argument('--resume',action='store_true')
     parser.add_argument('--skip-completed',action='store_true')
     parser.add_argument('--report-only',action='store_true')
@@ -84,5 +85,9 @@ def main():
     verify_manifest(manifest)
     print('Experiment:',protocol['experiment'],'Settings:',asdict(cfg),'Budget:',budget(cfg),flush=True)
     result = run_experiment(cfg,root/'run',manifest_path=manifest_path,cache_dir=args.cache_dir,
-                            resume=args.resume,skip_completed=args.skip_completed)
+                            resume=args.resume,skip_completed=args.skip_completed,
+                            pause_at_30=args.pause_at_30)
+    if result.get('status') == 'paused':
+        print('Paused at epoch 30. Resume without --pause-at-30 to finish.')
+        return
     report(root,result)

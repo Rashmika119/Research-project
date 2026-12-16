@@ -12,6 +12,7 @@ PLOTS = ('training_loss','optimizer_step_loss','validation_metrics','gpu_memory'
 def report(root,result):
     cfg = ExperimentConfig(**result['settings'])
     cfg.validate()
+    experiment_name = 'E7 Shared C gated with L2' if cfg.variant == 'e5-gated-refinement' and cfg.l2_coefficient else cfg.variant
     b = budget(cfg)
     history = result['history']
     if (result['status'] != 'complete' or cfg.dataset != 'fb15k237'
@@ -51,7 +52,7 @@ def report(root,result):
     write_csv(root/'steps.csv',[{'epoch':h['epoch'],**s} for h in history for s in h['step_losses']])
     test_note = 'Test not scored' if cfg.validation_only else f"Test MRR: {result['test']['MRR']:.6f}"
     (root/'research_analysis.md').write_text(
-        f"# {cfg.variant} on FB15k-237\n\nBest epoch: {result['best_epoch']}. "
+        f"# {experiment_name} on FB15k-237\n\nBest epoch: {result['best_epoch']}. "
         f"Validation MRR: {result['validation']['MRR']:.6f}; {test_note}.\n\n"
         f"{cfg.epochs} epochs; {cfg.warmup} warmup; {b['optimizer_steps']} updates. "
         f"{cfg.optimizer}, lr{cfg.lr}; {cfg.loss}, L2={cfg.l2_coefficient}. "
@@ -69,7 +70,7 @@ def report(root,result):
     for name,(x,series) in specs.items():
         fig,ax=plt.subplots(figsize=(10,5))
         for label,y in series.items():ax.plot(x,y,label=label)
-        ax.set_title(f'{cfg.variant}: FB15k-237, seed {cfg.seed}')
+        ax.set_title(f'{experiment_name}: FB15k-237, seed {cfg.seed}')
         ax.legend();ax.grid(alpha=.2);fig.tight_layout()
         for ext in ('png','pdf'):fig.savefig(root/f'{name}.{ext}',dpi=200)
         plt.close(fig)

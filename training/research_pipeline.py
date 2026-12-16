@@ -158,7 +158,7 @@ def completed_result(output, run_id):
 
 
 def run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
-                   skip_completed=False, resume=False, full_dataset=None, tokens=None):
+                   skip_completed=False, resume=False, full_dataset=None, tokens=None, pause_at_30=False):
     """Shared training entrypoint, with setup/training/evaluation OOM diagnostics."""
     progress = {'configuration': configuration_id(cfg.variant, cfg.warmup),
                 'architecture': cfg.variant, 'seed': cfg.seed, 'epoch': 0,
@@ -166,7 +166,7 @@ def run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
     try:
         return _run_experiment(cfg, output_dir, manifest_path=manifest_path, cache_dir=cache_dir,
                                skip_completed=skip_completed, resume=resume,
-                               full_dataset=full_dataset, tokens=tokens, progress=progress)
+                               full_dataset=full_dataset, tokens=tokens, progress=progress, pause_at_30=pause_at_30)
     except torch.cuda.OutOfMemoryError as error:
         write_json(Path(output_dir) / 'failure.json', {
             'reason': 'CUDA out of memory', 'error': str(error), **progress,
@@ -191,7 +191,7 @@ def model_diagnostics(model):
 
 
 def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
-                    skip_completed=False, resume=False, full_dataset=None, tokens=None, progress):
+                    skip_completed=False, resume=False, full_dataset=None, tokens=None, progress, pause_at_30=False):
     """Run without accepting any baseline or pilot initialization checkpoint.
 
     Resume loads ONLY last.pt from this run after verifying its complete identity.
@@ -403,6 +403,8 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         progress.update(epoch=saved['epoch'], optimizer_steps=optimizer_steps)
         print('Resuming this run at epoch', start_epoch, flush=True)
 
+    if pause_at_30 and start_epoch > 30 and start_epoch <= cfg.epochs:
+        return {'status':'paused'}
     for epoch in range(start_epoch, cfg.epochs + 1):
         structural_only = epoch <= warm
         progress.update(epoch=epoch, phase='structural_warmup' if structural_only else 'main',
@@ -418,6 +420,7 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         model.train()
         permutation = torch.randperm(len(positives_cpu), generator=shuffle_rng)
         total_loss, steps = 0., 0
+        logistic_sum = penalty_sum = 0.
         step_losses = []
         weighted_loss = 0.
         for offset in range(0, len(permutation), batch_size):
@@ -429,11 +432,14 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
             loss_value = backward_effective_batch(lambda: encode(structural_only), positive_cpu,
                 negative, cfg.micro_batch_size or len(positive_cpu), device,
                 loss_name=cfg.loss)
+            logistic_sum += loss_value
             if cfg.loss == 'regularized_logistic':
                 from training.losses import embedding_l2
                 penalty = embedding_l2(structural.entity_emb.weight, structural.scorer.relation_emb.weight, cfg.l2_coefficient)
                 penalty.backward()
-                loss_value += penalty.detach().item()
+                penalty_value = penalty.detach().item()
+                penalty_sum += penalty_value
+                loss_value += penalty_value
             torch.nn.utils.clip_grad_norm_(model.parameters(), cfg.grad_clip, error_if_nonfinite=True)
             if cfg.variant != 'baseline' and any(p.grad is not None for p in model.bridge.lm.parameters()):
                 raise AssertionError('Frozen LM received parameter gradients')
@@ -467,6 +473,16 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         row['peak_gpu_reserved_bytes'] = peak_reserved() if device.type == 'cuda' else None
         row['learned_gates'] = {n: float(p.detach().tanh().cpu()) for n, p in model.named_parameters()
                                 if n.endswith('_gate')}
+        if cfg.variant == 'e5-gated-refinement' and cfg.l2_coefficient:
+            row.update(logistic_loss=logistic_sum / steps, l2_penalty=penalty_sum / steps)
+            for label, table in [('entity', structural.entity_emb),
+                                 ('relation', structural.scorer.relation_emb)]:
+                weights = table.weight.detach()
+                row[label + '_norm'] = weights.norm().item()
+                row[label + '_variance'] = weights.var(dim=0, unbiased=False).mean().item()
+            row['raw_gates'] = {k: p.detach().item() for k,p in model.named_parameters() if k.endswith('_gate')}
+            print(f"E7 epoch {epoch} | logistic={row['logistic_loss']:.6f} | L2={row['l2_penalty']:.6f} "
+                  f"| entity norm={row['entity_norm']:.5g} | relation norm={row['relation_norm']:.5g}", flush=True)
         history.append(row)
         print(f"Epoch {epoch:03d}/{cfg.epochs} | {row['phase']} | loss={row['loss']:.6f}"
               + (f" | val_MRR={row['validation']['MRR']:.6f}"
@@ -488,6 +504,12 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         if cfg.record_step_losses:
             write_csv(output / 'steps.csv', [dict(epoch=h['epoch'], phase=h['phase'], **s)
                       for h in history for s in h.get('step_losses', [])])
+        if epoch == 30 and 'validation' in row:
+            check = {k:v for k,v in row.items() if k != 'step_losses'}
+            write_json(output / 'health_epoch30.json', check)
+            print('Epoch 30 diagnostics', check, flush=True)
+            if pause_at_30:
+                return {'status':'paused'}
     chosen = torch.load(output / 'best.pt', map_location='cpu', weights_only=True)
     if chosen['run_id'] != run_id:
         raise ValueError('Best checkpoint belongs to a different run')

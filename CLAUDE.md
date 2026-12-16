@@ -1,3 +1,8 @@
+# E7 gated L2 study
+
+E7 uses the E5 architecture unchanged. Preserve warmup 10 within 100 epochs, seed 0, embedding L2 0.01 and validation-only selection. See README.md and docs/EXPERIMENTS.md.
+
+## Historical ablations
 # Active branch experiment
 
 Read experiment_config.yaml and docs/EXPERIMENTS.md first. The active entry points

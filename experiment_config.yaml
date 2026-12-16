@@ -1,7 +1,7 @@
-experiment: 5
-name: Gated refinement
-branch: experiment/e5-gated-refinement
-protocol: controlled_fb15k237_e5_validation_v2
+experiment: 7
+name: Shared C gated with embedding L2
+branch: experiment/e7-gated-l2
+protocol: controlled_fb15k237_e7_l2_validation_v2
 config:
   dataset: fb15k237
   variant: e5-gated-refinement
@@ -37,9 +37,9 @@ config:
   record_step_losses: true
   optimizer: Adagrad
   loss: regularized_logistic
-  l2_coefficient: 0.0
+  l2_coefficient: 0.01
   validation_only: true
 runtime:
   disable_native_jit: true
 run:
-  tag: controlled_fb15k237_e5_width32_seed0_validation_v2_run1
+  tag: controlled_fb15k237_e7_l2_width32_seed0_validation_v2_run1

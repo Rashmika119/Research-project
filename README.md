@@ -1,16 +1,13 @@
-# E4 and E5 warmup experiments
+# E7 Shared C gated with embedding L2
 
-Open notebooks/experiment.ipynb from this branch in a fresh Colab GPU runtime.
-Verify the branch SHA and experiment_config.yaml. Section 5 starts full training.
-The new validation_v2_run1 tags keep old checkpoints separate.
+[Open E7 in Colab](https://colab.research.google.com/github/Rashmika119/Research-project/blob/experiment/e7-gated-l2/notebooks/experiment.ipynb)
 
-Both start from scratch on FB15k-237 with seed 0, AdaGrad LR 0.01 and no L2.
-The first 570 updates train only the structural model. The next 5,130 use
-cached descriptions and shared RGAT refinement with the same optimizer state.
-E4 adds text and refinement directly. E5 learns separate entity text, relation
-text and refinement gates. See [equations](docs/EXPERIMENTS.md).
+Choose a fresh GPU runtime and Run all. The notebook fetches experiment/e7-gated-l2
+and loads experiment_config.yaml. The variant remains e5-gated-refinement because
+E7 uses the E5 model unchanged. The E7 run tag isolates its checkpoints.
 
-Validation and last.pt occur every five epochs. Only integrated results from
-epochs 15 through 100 can select best.pt. Test scoring is disabled. Resume
-with the same revision, settings, data and environment. Sections 6 and 7
-display and regenerate reports. Run python run_static_checks.py offline.
+The default 100 epochs include 10 structural warmup epochs. To inspect the run
+before continuing, set PAUSE_AT_30=True in section 5 before starting. Review
+health_epoch30.json and section 6, then set it to False and rerun section 5.
+Resume uses last.pt with matching source, environment and data. Benchmark or
+E5 weights are never loaded. See [study details](docs/EXPERIMENTS.md).

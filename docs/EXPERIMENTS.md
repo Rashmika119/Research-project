@@ -6,7 +6,22 @@ recorded SHA in REPO_REF when resuming after a branch changes. New settings or
 source require a fresh run tag. All trainable weights start from scratch; no
 baseline checkpoint transfer. Actual frozen pretrained RoBERTa is mandatory.
 
-## E4 and E5 validation-only settings
+## E7 regularization experiment
+
+E7 reuses E5 with explicit L2 coefficient 0.01 throughout warmup and integrated
+training. Each update adds 0.01 times the sum of squares of the initial entity
+and relation embedding tables to the mean logistic loss before gradient clipping.
+All training settings except this coefficient match E5 (1d67a7a).
+The budget is 570 structural and 5130 integrated updates.
+
+Compare validation MRR against E5 at epoch 30 (0.178201) and 100 (0.194350).
+The epoch 30 health check is descriptive. Inspect the loss components,
+table norms, mean per-coordinate variance across rows, ranking ties and gates.
+learned_gates contains effective tanh values and raw_gates contains parameters.
+Only integrated validation epochs from 15 onward can select best.pt.
+Do not compare the regularized total loss directly to E5 logistic loss.
+
+## Historical E4 and E5 validation-only settings
 
 Full FB15k-237:14541 entities,237 relations,272115/17535/20466 splits;
 544230 train-plus-inverse edges,474 message relation types. Packed real width32

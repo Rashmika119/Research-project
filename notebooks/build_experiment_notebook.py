@@ -56,14 +56,17 @@ del data,graph,known_train,manifest
     setcell(9,'''## 5. Train this experiment
 Full-graph encoding is recomputed each optimizer update, as on main.
 Batch size 4,831; 57 updates per epoch; final batch 1,579.
-AdaGrad LR 0.01, no L2. Validate and save last.pt every five epochs. Select best.pt by validation MRR without scoring test triples.
+AdaGrad LR 0.01, embedding L2 0.01. Validate and save last.pt every five epochs. Select best.pt by validation MRR without scoring test triples.
 Epochs 1-10 train the graph only. Epochs 11-100 add cached RoBERTa features and shared RGAT refinement.
 Warmup validation is diagnostic. Epoch 15 is the first eligible best checkpoint.
-Resume requires the same code, YAML, package environment and run tag.
+The default run continues after printing epoch 30 diagnostics. Set PAUSE_AT_30=True to stop there.
+To continue set it back to False and rerun section 5. Resume requires the same code, YAML, package environment and run tag.
 '''.replace('101? No: ',''))
-    setcell(10,'''command=[sys.executable,'-u','run_experiment.py','--config',str(CONFIG_PATH),
+    setcell(10,'''PAUSE_AT_30=False
+command=[sys.executable,'-u','run_experiment.py','--config',str(CONFIG_PATH),
          '--output-dir',str(EXPERIMENT_DIR),'--raw-dir',str(RAW_DIR),
          '--text-dir',str(TEXT_DIR),'--cache-dir',str(POOLED_CACHE)]
+if PAUSE_AT_30:command.append('--pause-at-30')
 if SKIP_COMPLETED:command.append('--skip-completed')
 if RESUME_INTERRUPTED:command.append('--resume')
 run_logged(command,LOG_DIR/'training.log')
@@ -72,6 +75,9 @@ run_logged(command,LOG_DIR/'training.log')
 history_path=EXPERIMENT_DIR/'run/history.json'
 if history_path.exists():
     history=json.loads(history_path.read_text())
+    display(pd.DataFrame([{'epoch':h['epoch'], **h['validation']} for h in history if 'validation' in h]))
+    if len(history)>=30:
+        print('E5 reference MRR at epoch 30: 0.178201. E7:',history[29]['validation']['MRR'])
     display(pd.DataFrame([{k:v for k,v in h.items() if k not in ('step_losses','validation')} for h in history]).tail(10))
 if (EXPERIMENT_DIR/'summary.json').exists():
     display(pd.read_csv(EXPERIMENT_DIR/'metrics.csv'))
