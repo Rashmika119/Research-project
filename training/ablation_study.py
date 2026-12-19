@@ -10,7 +10,7 @@ from training.experiment_io import prepare_data, write_json
 
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / 'experiment_config.yaml'
 COUNTS = (14541,237,272115,17535,20466)
-VARIANTS = ('baseline','e1-soft-prompt','e2-independent-text','e3-residual-refinement','e4-structural-warmup','e5-gated-refinement', 'e6-gated-no-warmup')
+VARIANTS = ('baseline', 'e1-independent-text', 'e2-residual-refinement', 'e3-structural-warmup', 'e4-gated-refinement', 'e5-gated-no-warmup')
 
 
 def load_protocol(path=DEFAULT_CONFIG):
@@ -32,9 +32,9 @@ def make_config(path=DEFAULT_CONFIG, raw_dir=None, text_dir=None):
     if (cfg.dataset != 'fb15k237' or cfg.max_entities != 0 or cfg.seed != 0 or cfg.subset_seed != 0
             or cfg.variant != VARIANTS[p['experiment']] or cfg.model['dim'] != 32
             or cfg.train_batch_size != 4831 or cfg.micro_batch_size != 4831 or cfg.accumulation_steps != 1
-            or cfg.epochs != 100 or cfg.warmup != (10 if p['experiment'] in (4, 5) else 0)
+            or cfg.epochs != 100 or cfg.warmup != (10 if p['experiment'] in (3, 4) else 0)
             or cfg.optimizer != 'Adagrad' or cfg.lr != .01 or cfg.loss != 'regularized_logistic'
-            or cfg.l2_coefficient != 0 or not cfg.validation_only
+            or cfg.l2_coefficient != 0 or cfg.validation_only is not True
             or cfg.eval_every != 5 or cfg.num_negatives != 10 or cfg.weight_decay != 0):
         raise ValueError('Configuration violates the controlled six-experiment protocol')
     return cfg

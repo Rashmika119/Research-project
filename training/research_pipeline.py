@@ -403,6 +403,11 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         progress.update(epoch=saved['epoch'], optimizer_steps=optimizer_steps)
         print('Resuming this run at epoch', start_epoch, flush=True)
 
+    validation_baseline = cfg.variant == 'baseline' and cfg.validation_only
+    if validation_baseline and initial_validation is None:
+        initial_validation = evaluate(data.valid)
+        print('Initial baseline validation:', initial_validation, flush=True)
+
     for epoch in range(start_epoch, cfg.epochs + 1):
         structural_only = epoch <= warm
         progress.update(epoch=epoch, phase='structural_warmup' if structural_only else 'main',
@@ -420,6 +425,7 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         total_loss, steps = 0., 0
         step_losses = []
         weighted_loss = 0.
+        data_total, l2_total = 0., 0.
         for offset in range(0, len(permutation), batch_size):
             progress['operation'] = 'training'
             positive_cpu = positives_cpu[permutation[offset:offset + batch_size]]
@@ -429,11 +435,15 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
             loss_value = backward_effective_batch(lambda: encode(structural_only), positive_cpu,
                 negative, cfg.micro_batch_size or len(positive_cpu), device,
                 loss_name=cfg.loss)
+            data_value, penalty_value = loss_value, 0.
             if cfg.loss == 'regularized_logistic':
                 from training.losses import embedding_l2
                 penalty = embedding_l2(structural.entity_emb.weight, structural.scorer.relation_emb.weight, cfg.l2_coefficient)
                 penalty.backward()
-                loss_value += penalty.detach().item()
+                penalty_value = penalty.detach().item()
+                loss_value += penalty_value
+            data_total += data_value
+            l2_total += penalty_value
             torch.nn.utils.clip_grad_norm_(model.parameters(), cfg.grad_clip, error_if_nonfinite=True)
             if cfg.variant != 'baseline' and any(p.grad is not None for p in model.bridge.lm.parameters()):
                 raise AssertionError('Frozen LM received parameter gradients')
@@ -446,12 +456,17 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
             if cfg.record_step_losses:
                 step_losses.append({'optimizer_step': optimizer_steps,
                                     'positive_count': len(positive_cpu), 'loss': loss_value,
+                                    'data_loss': data_value, 'l2_loss': penalty_value,
                                     'micro_batches': math.ceil(len(positive_cpu) /
                                         (cfg.micro_batch_size or len(positive_cpu)))})
+            if validation_baseline and (steps == 1 or steps % 10 == 0 or steps == steps_per_epoch):
+                print(f'Baseline epoch {epoch} update {steps}/{steps_per_epoch}: data={data_value:.6f}, L2={penalty_value:.6f}', flush=True)
             del negative
         row = {'epoch': epoch, 'phase': 'structural_warmup' if structural_only else 'main',
                'loss': total_loss / steps, 'optimizer_steps': optimizer_steps,
                'train_seconds': time.perf_counter() - epoch_started}
+        if validation_baseline:
+            row.update(data_loss=data_total / steps, l2_loss=l2_total / steps)
         if cfg.record_step_losses:
             row.update(step_losses=step_losses,
                        example_weighted_loss=weighted_loss / len(positives_cpu))

@@ -1,10 +1,10 @@
-experiment: 6
+experiment: 5
 name: Gated refinement without warmup
-branch: experiment/e6-gated-no-warmup
-protocol: controlled_fb15k237_e6_validation_v2
+branch: experiment/e5-gated-no-warmup
+protocol: controlled_fb15k237_e5_validation_v3
 config:
   dataset: fb15k237
-  variant: e6-gated-no-warmup
+  variant: e5-gated-no-warmup
   max_entities: 0
   epochs: 100
   warmup: 0
@@ -42,4 +42,4 @@ config:
 runtime:
   disable_native_jit: true
 run:
-  tag: controlled_fb15k237_e6_width32_seed0_validation_v2_run1
+  tag: controlled_fb15k237_e5_width32_seed0_validation_v3_run1

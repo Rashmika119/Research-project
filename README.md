@@ -1,16 +1,8 @@
-# E6 gated refinement without warmup
+# FB15k-237 experiments
 
-Open notebooks/experiment.ipynb from this branch in a fresh Colab GPU runtime.
-Verify the branch SHA and experiment_config.yaml. Section 5 starts full training.
-The new validation_v2_run1 tags keep old checkpoints separate.
+Open notebooks/experiment.ipynb from the desired branch in a fresh Colab GPU session.
+The launcher fetches the branch in experiment_config.yaml. Check its printed SHA.
+Section 5 trains from scratch or resumes the matching run. E0 is the baseline.
+E2 is the selected residual model (formerly E3).
 
-E6 starts from scratch on FB15k-237 with seed 0, AdaGrad LR 0.01 and no L2.
-All 5,700 updates use
-cached descriptions and shared RGAT refinement with the same optimizer state.
-Like E5, E6 learns separate entity text, relation
-text and refinement gates. See [equations](docs/EXPERIMENTS.md).
-
-Validation and last.pt occur every five epochs. Only integrated results from
-epochs 5 through 100 can select best.pt. Test scoring is disabled. Resume
-with the same revision, settings, data and environment. Sections 6 and 7
-display and regenerate reports. Run python run_static_checks.py offline.
+See [architecture comparison and historical mapping](docs/EXPERIMENTS.md).
