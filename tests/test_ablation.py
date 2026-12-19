@@ -26,16 +26,16 @@ class AblationTests(unittest.TestCase):
         for i,variant in enumerate(VARIANTS):
             p=copy.deepcopy(template)
             p['experiment']=i
-            p['config'].update(variant=variant,warmup=10 if i>=4 else 0,
+            p['config'].update(variant=variant,warmup=10 if i in (3,4) else 0,
                 lm_name='' if i==0 else 'roberta-base',text_dir='' if i==0 else 'data/text/fb15k237')
             with tempfile.TemporaryDirectory() as directory:
                 path=Path(directory)/'config.yaml';path.write_text(yaml.safe_dump(p))
                 cfg=make_config(path)
                 b=budget(cfg)
                 self.assertEqual((b['steps_per_epoch'],b['optimizer_steps'],b['last_batch_size']),(57,5700,1579))
-                self.assertEqual(b['warmup_updates'],570 if i>=4 else 0)
-                self.assertEqual(b['encoder_executions'],5700 if i==0 else 10830 if i>=4 else 11400)
-                self.assertEqual(independent_text(variant),i>=2)
+                self.assertEqual(b['warmup_updates'],570 if i in (3,4) else 0)
+                self.assertEqual(b['encoder_executions'],5700 if i==0 else 10830 if i in (3,4) else 11400)
+                self.assertEqual(independent_text(variant),i>=1)
                 p['config']['dataset']='fb15k';path.write_text(yaml.safe_dump(p))
                 with self.assertRaises(ValueError):make_config(path)
 
@@ -45,7 +45,8 @@ class AblationTests(unittest.TestCase):
         types=torch.tensor([0,1,0,1,2,3,2,3])
         tokens=(make_tokens(4),make_tokens(2))
         structural_hashes=[]
-        for i,variant in enumerate(VARIANTS):
+        # Keep the historical prompt path covered outside the active study.
+        for i,variant in enumerate((*VARIANTS,'legacy-soft-prompt')):
             torch.manual_seed(0)
             model=build_scratch_model(variant,4,2,make_config().model).eval()
             structural=getattr(model,'structural',model)
@@ -54,24 +55,24 @@ class AblationTests(unittest.TestCase):
             if i==0:continue
             self.assertEqual(model_diagnostics(model)['integrated_layer_executions'],4)
             self.assertFalse(any(p.requires_grad for p in model.bridge.lm.parameters()))
-            pooled=(None,None) if i==1 else tuple(model.bridge.lm.encode_text(**t) for t in tokens)
+            pooled=(None,None) if i==6 else tuple(model.bridge.lm.encode_text(**t) for t in tokens)
             e,r=model(edges,types,torch.arange(4),torch.arange(2),*tokens,edges,
                       text_batch_size=2,entity_pooled=pooled[0],relation_pooled=pooled[1])
             h=structural.encode(edges,types)
             r0=structural.scorer.relation_emb.weight
             te=model.project_text(h,tokens[0],pooled[0],2)
             tr=model.project_text(r0,tokens[1],pooled[1],2)
-            gated=i==5
+            gated=i in (4,5)
             u=h+(model.entity_text_gate.tanh() if gated else 1)*te
             v=structural.refine(u,edges,types)
-            wanted=v if i in (1,2) else u+(model.refinement_gate.tanh() if gated else 1)*v
+            wanted=v if i in (1,6) else u+(model.refinement_gate.tanh() if gated else 1)*v
             torch.testing.assert_close(e,wanted)
             torch.testing.assert_close(r,r0+(model.relation_text_gate.tanh() if gated else 1)*tr)
             self.assertEqual(len([n for n,p in model.named_parameters() if n.endswith('_gate')]),3 if gated else 0)
             (e.square().sum()+r.square().sum()).backward()
             self.assertTrue(any(p.grad is not None and p.grad.abs().sum()>0 for p in model.bridge.lm_to_kg.parameters()))
             self.assertTrue(all(p.grad is None for p in model.bridge.lm.parameters()))
-            if i==1:
+            if i==6:
                 self.assertGreater(model.bridge.kg_to_lm.weight.grad.abs().sum(),0)
                 self.assertTrue(any(c['inputs_embeds'] for c in model.bridge.lm.lm.calls))
                 with self.assertRaises(ValueError):model.project_text(h,tokens[0],torch.zeros(4,8),2)
@@ -127,6 +128,9 @@ class AblationTests(unittest.TestCase):
             if epoch%5==0:row['validation']=dict(metrics)
             history.append(row)
         first=next(h['epoch'] for h in history if h['epoch']>cfg.warmup and 'validation' in h)
+        self.assertEqual(first, cfg.warmup+5)
+        if cfg.warmup:
+            history[9]['validation']['MRR'] = .99
         result={'settings':asdict(cfg),'status':'complete','candidate_entities':COUNTS[0],
                 'ranking_policy':'average_exact_ties','final_epoch':100,'optimizer_steps':5700,
                 'history':history,'best_epoch':first,'validation':metrics,'test':None,

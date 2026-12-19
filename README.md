@@ -1,14 +1,8 @@
-[E2 and E3: architecture, corrected settings and Colab guide](docs/E2_E3_RUN_GUIDE.md)
+# FB15k-237 experiments
 
-# Controlled experiment branch
+Open notebooks/experiment.ipynb from the desired branch in a fresh Colab GPU session.
+The launcher fetches the branch in experiment_config.yaml. Check its printed SHA.
+Section 5 trains from scratch or resumes the matching run. E0 is the baseline.
+E2 is the selected residual model (formerly E3).
 
-Use **notebooks/experiment.ipynb** and **experiment_config.yaml**.
-The notebook fetches the experiment branch named in its setup cell and passes
-its root YAML to run_experiment.py. Push changes, start a fresh Colab session,
-run setup/verification then section5. Check the printed branch,commit,YAML,budget.
-Use the same commit/config/packages/tag to resume; a new tag for changed settings.
-
-See [experiment definitions](docs/EXPERIMENTS.md). No research training runs during
-implementation checks. Run `python run_static_checks.py` for offline checks.
-Main's two older launchers/notebooks are retained for regression compatibility;
-they are not the active pipeline for this branch.
+See [architecture comparison and historical mapping](docs/EXPERIMENTS.md).

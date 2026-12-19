@@ -16,7 +16,8 @@ def notebook():
     setup=n['cells'][4]['source'].replace("REPO_REF = 'main'",f"REPO_REF = {protocol['branch']!r}")
     setup=setup.replace('baseline_config.yaml','experiment_config.yaml').replace('run_baseline_fb15k.py','run_experiment.py')
     setup=setup.replace("Path('/content/drive/MyDrive/Research/fb15k_baseline_300')","Path('/content/drive/MyDrive/Research/controlled_ablation')")
-    setcell(4,setup)
+    setcell(3, '## 2. Fetch the experiment branch, mount Drive and install dependencies')
+    setcell(4,setup.replace('latest pushed main','latest experiment branch'))
     setcell(6,'''import json
 import pandas as pd
 from datetime import datetime
@@ -52,13 +53,15 @@ if cfg.variant != 'baseline':
 print('Persistent output:',EXPERIMENT_DIR)
 del data,graph,known_train,manifest
 ''')
-    setcell(9,'''## 5. Train this experiment
+    warm=protocol['config']['warmup']
+    detail = ('Graph-only baseline.' if protocol['experiment']==0 else
+              f'{warm} structural warmup epochs and {100-warm} integrated epochs with cached text.')
+    setcell(9,f'''## 5. Train this experiment
 Full-graph encoding is recomputed each optimizer update, as on main.
 Batch size 4,831; 57 updates per epoch; final batch 1,579.
 AdaGrad LR 0.01, no L2. Validate and save last.pt every five epochs. Select best.pt by validation MRR without scoring test triples.
-E1 computes live prompted RoBERTa with gradient flow to the prompt projection.
-E2-E5 cache only frozen independent pooled text, exactly as main does.
-No automatic precision, batch, graph-sampling or activation-checkpointing fallback.
+{detail}
+Epoch {warm+5} is the first eligible best checkpoint.
 Resume requires the same code, YAML, package environment and run tag.
 '''.replace('101? No: ',''))
     setcell(10,'''command=[sys.executable,'-u','run_experiment.py','--config',str(CONFIG_PATH),

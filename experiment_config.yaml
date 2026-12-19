@@ -1,10 +1,10 @@
-experiment: 2
+experiment: 1
 name: Independent text encoding
-branch: experiment/e2-independent-text
-protocol: controlled_fb15k237_e2_validation_v2
+branch: experiment/e1-independent-text
+protocol: controlled_fb15k237_e1_validation_v3
 config:
   dataset: fb15k237
-  variant: e2-independent-text
+  variant: e1-independent-text
   max_entities: 0
   epochs: 100
   warmup: 0
@@ -42,4 +42,4 @@ config:
 runtime:
   disable_native_jit: true
 run:
-  tag: controlled_fb15k237_e2_width32_seed0_validation_v2_run1
+  tag: controlled_fb15k237_e1_width32_seed0_validation_v3_run1
