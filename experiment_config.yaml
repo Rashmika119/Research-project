@@ -1,10 +1,10 @@
-experiment: 5
+experiment: 4
 name: Gated refinement
-branch: experiment/e5-gated-refinement
-protocol: controlled_fb15k237_e5_validation_v2
+branch: experiment/e4-gated-refinement
+protocol: controlled_fb15k237_e4_validation_v3
 config:
   dataset: fb15k237
-  variant: e5-gated-refinement
+  variant: e4-gated-refinement
   max_entities: 0
   epochs: 100
   warmup: 10
@@ -42,4 +42,4 @@ config:
 runtime:
   disable_native_jit: true
 run:
-  tag: controlled_fb15k237_e5_width32_seed0_validation_v2_run1
+  tag: controlled_fb15k237_e4_width32_seed0_validation_v3_run1

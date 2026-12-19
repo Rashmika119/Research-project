@@ -2,7 +2,7 @@
 from training.model_factory import build_model
 
 
-ABLATIONS = ('e1-soft-prompt', 'e2-independent-text', 'e3-residual-refinement', 'e4-structural-warmup', 'e5-gated-refinement')
+ABLATIONS = ('legacy-soft-prompt', 'e1-independent-text', 'e2-residual-refinement', 'e3-structural-warmup', 'e4-gated-refinement', 'e5-gated-no-warmup')
 ARCHITECTURES = ('shared-c-gated', *ABLATIONS)
 VARIANTS = ARCHITECTURES
 ALL_ARCHITECTURES = ARCHITECTURES
@@ -10,7 +10,7 @@ CONFIGURATIONS = {'baseline': ('baseline', False),
                   'shared-c-gated': ('shared-c-gated', True)}
 
 
-CONFIGURATIONS.update({name: (name, name.startswith(('e4-', 'e5-'))) for name in ABLATIONS})
+CONFIGURATIONS.update({name: (name, name.startswith(('e3-', 'e4-'))) for name in ABLATIONS})
 
 def independent_text(variant):
     return variant == 'shared-c-gated' or variant in ABLATIONS[1:]
