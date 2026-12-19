@@ -11,19 +11,19 @@ class AblationRGAT(SharedRGATRefinement):
         structural = SharedStructuralRGAT(num_entities, num_relations, arrangement='c', **args)
         super().__init__(structural, refinement_gated=True, lm_name=lm_name, lm_revision=lm_revision)
         self.variant = variant
-        self.soft_prompt = variant == "e1-soft-prompt"
-        self.refinement_gated = variant == "e5-gated-refinement"
-        if variant != 'e5-gated-refinement':
+        self.soft_prompt = variant == "legacy-soft-prompt"
+        self.refinement_gated = variant in ('e4-gated-refinement', 'e5-gated-no-warmup')
+        if not self.refinement_gated:
             for name in ('entity_text_gate', 'relation_text_gate', 'refinement_gate'):
                 delattr(self, name)
-        if variant == 'e1-soft-prompt':
+        if variant == 'legacy-soft-prompt':
             self.bridge.kg_to_lm = nn.Linear(settings['dim'], self.bridge.lm.hidden_size)
 
     def project_text(self, vectors, tokens, pooled, batch_size):
         parts = []
         for start in range(0, len(vectors), batch_size):
             stop = start + batch_size
-            if self.variant != 'e1-soft-prompt':
+            if self.variant != 'legacy-soft-prompt':
                 parts.append(self.bridge(pooled=pooled[start:stop].to(vectors.device)) if pooled is not None
                              else self.bridge(tokens['input_ids'][start:stop], tokens['attention_mask'][start:stop]))
                 continue
@@ -49,10 +49,10 @@ class AblationRGAT(SharedRGATRefinement):
         batch = text_batch_size or len(h)
         te = self.project_text(h, entity_tokens, entity_pooled, batch)
         tr = self.project_text(r, relation_tokens, relation_pooled, batch)
-        gated = self.variant == 'e5-gated-refinement'
+        gated = self.refinement_gated
         u = h + (self.entity_text_gate.tanh() if gated else 1.) * te
         final_r = r + (self.relation_text_gate.tanh() if gated else 1.) * tr
         v = self.structural.refine(u, refinement_edge_index, edge_type)
-        if self.variant in ('e1-soft-prompt', 'e2-independent-text'):
+        if self.variant in ('legacy-soft-prompt', 'e1-independent-text'):
             return v, final_r
         return u + (self.refinement_gate.tanh() if gated else 1.) * v, final_r

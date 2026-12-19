@@ -1,7 +1,7 @@
 experiment: 0
 name: Structural baseline
 branch: experiment/e0-structural-baseline
-protocol: controlled_fb15k237_e0_validation_v2
+protocol: controlled_fb15k237_e0_validation_v3
 config:
   dataset: fb15k237
   variant: baseline
@@ -42,4 +42,4 @@ config:
 runtime:
   disable_native_jit: true
 run:
-  tag: controlled_fb15k237_e0_width32_seed0_validation_v2_run1
+  tag: controlled_fb15k237_e0_width32_seed0_validation_v3_run1

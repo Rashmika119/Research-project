@@ -1,25 +1,42 @@
-# E0 training and evaluation
+# Six-experiment architecture audit
 
-The primary launcher is notebooks/experiment.ipynb on experiment/e0-structural-baseline.
-It loads experiment_config.yaml and runs run_experiment.py.
+The results below are historical seed 0 validation scores, mapped to the new IDs.
+Use the old commit to reproduce an old run. Fresh v3 tags keep new runs separate.
+Old notebooks, historical guides and existing Drive checkpoints use the original IDs.
 
-Full FB15k-237 has 14,541 entities and 237 relations. Only the 272,115 training
-triples and their inverses form the graph. Trainable entity embeddings pass
-through two one-head RGAT layers with ReLU and dropout 0.2 between them.
-ComplEx uses width 32 (16 complex dimensions) and trainable relation embeddings.
-There is no text encoder, refinement pass or warmup.
+| Current branch | Previous ID and commit | Final entities | Warmup | Validation MRR | Hits@10 |
+|---|---|---|---:|---:|---:|
+| experiment/e0-structural-baseline | E0 1c93ac2 | H | 0 | 0.185257 | 0.334873 |
+| experiment/e1-independent-text | E2 5166103 | V | 0 | 0.178815 | 0.337953 |
+| experiment/e2-residual-refinement | E3 04bec2a | U + V | 0 | 0.199514 | 0.363273 |
+| experiment/e3-structural-warmup | E4 4416284 | U + V | 10 | 0.185824 | 0.335729 |
+| experiment/e4-gated-refinement | E5 1d67a7a | U + tanh(gF) V | 10 | 0.194350 | 0.346108 |
+| experiment/e5-gated-no-warmup | E6 24f803e | U + tanh(gF) V | 0 | 0.194045 | 0.340861 |
 
-Seed 0, float32, AdaGrad LR 0.01, no weight decay, gradient clipping 1.0.
-The mean logistic objective has zero explicit L2. Each update encodes the full
-graph for up to 4,831 positive triples and ten negatives per positive. The last
-batch has 1,579 positives. 100 epochs give 57 updates each and 5,700 in total.
+## Source and computation
 
-Initial validation is diagnostic only. Every five epochs the runner evaluates
-filtered validation ranks with average ties and saves last.pt.
-The best scheduled validation MRR selects best.pt. Test queries
-are not scored. Known facts from all splits are used for filtering.
+The earlier branches differed in model registration, gate dispatch, baseline
+diagnostics, reports, notebook generation and tests. The active branches share
+Python source, including E0 initial validation and loss logging. Each root YAML
+selects a model and each generated notebook fetches its own branch.
+The legacy prompt implementation remains outside the active registry.
 
-Drive outputs: MyDrive/Research/controlled_ablation/<run tag>/runs/.
-Check run/history.json, run/results.json, metrics.csv and summary.json.
-Resume from run/last.pt only under the same SHA, environment, data and settings.
-Use a new tag for changed settings. See [recovery evidence](E0_RECOVERY.md).
+H = G(X) uses two RGAT layers with one head and ReLU/dropout after layer one.
+E0 scores H with the learned relations R. Warmup uses this same scoring path.
+Each integrated text pass uses frozen RoBERTa masked means and one shared trainable
+768 to 32 projection for entity and relation descriptions TE and TR.
+E1 through E3 use U = H + TE and final relations R + TR.
+E4 and E5 use U = H + tanh(gE) TE and final relations R + tanh(gR) TR.
+V = G(U) reuses both layers. All scores use ComplEx.
+
+## Controlled protocol
+
+Full FB15k-237, seed 0, width 32, 100 epochs including warmup, AdaGrad 0.01,
+zero L2 and weight decay, 4831 positives per update, 10 negatives per positive,
+mean logistic loss, 57 updates per epoch. Validate every five epochs.
+Only integrated validation can select text checkpoints, starting at epoch 15
+with warmup or 5 without. E0 starts selection at epoch 5. No test scoring.
+
+E2 leads E0 by 0.014257 MRR. E1 versus E2 isolates residual addition.
+E2 versus E3 and E5 versus E4 compare warmup. E2 versus E5 and E3 versus E4
+compare the three gates together. These single-seed results need replication.

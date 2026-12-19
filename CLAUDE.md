@@ -1,7 +1,6 @@
-# E0 structural baseline
+# Active experiments
 
-Use notebooks/experiment.ipynb, experiment_config.yaml and run_experiment.py.
-See docs/EXPERIMENTS.md. Keep the recovered settings, validation-only reporting,
-and five-epoch checkpoint schedule. Historical recovery evidence
-is in docs/E0_RECOVERY.md. Run offline checks with python run_static_checks.py.
-Do not claim CPU checks verify GPU training. Keep main unchanged.
+Read experiment_config.yaml and docs/EXPERIMENTS.md. Keep the shared Python source
+consistent across E0 through E5. Rebuild notebooks/experiment.ipynb after branch
+or configuration changes. Preserve full-graph training, evaluation and resume checks.
+The baseline is E0. The selected model is E2. Older recovery guides use historical IDs.
