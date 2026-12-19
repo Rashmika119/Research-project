@@ -1,10 +1,10 @@
-experiment: 4
+experiment: 3
 name: Structural warmup
-branch: experiment/e4-structural-warmup
-protocol: controlled_fb15k237_e4_validation_v2
+branch: experiment/e3-structural-warmup
+protocol: controlled_fb15k237_e3_validation_v3
 config:
   dataset: fb15k237
-  variant: e4-structural-warmup
+  variant: e3-structural-warmup
   max_entities: 0
   epochs: 100
   warmup: 10
@@ -42,4 +42,4 @@ config:
 runtime:
   disable_native_jit: true
 run:
-  tag: controlled_fb15k237_e4_width32_seed0_validation_v2_run1
+  tag: controlled_fb15k237_e3_width32_seed0_validation_v3_run1
