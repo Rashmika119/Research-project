@@ -8,7 +8,7 @@ from unittest.mock import patch
 import torch
 
 from training.accumulation import backward_effective_batch
-from training.baseline_fb15k import make_config
+from training.comparison import make_config
 from training.losses import bce_loss
 from training.negative_sampling import sample_negatives
 from training.variants import build_scratch_model
@@ -69,11 +69,11 @@ class AccumulationTests(unittest.TestCase):
     def test_batch_contract_and_final_window(self):
         cfg=make_config()
         self.assertEqual(cfg.train_batch_size,cfg.micro_batch_size*cfg.accumulation_steps)
-        windows=[min(cfg.train_batch_size,483142-start) for start in range(0,483142,cfg.train_batch_size)]
+        windows=[min(cfg.train_batch_size,272115-start) for start in range(0,272115,cfg.train_batch_size)]
         micro_counts=[len(range(0,n,cfg.micro_batch_size)) for n in windows]
-        self.assertEqual(micro_counts,[1]*101)
-        self.assertEqual(sum(micro_counts),101)
-        self.assertEqual(windows[-1],42)
+        self.assertEqual(micro_counts,[1]*57)
+        self.assertEqual(sum(micro_counts),57)
+        self.assertEqual(windows[-1],1579)
         for bad in (replace(cfg,accumulation_steps=7),replace(cfg,micro_batch_size=0,accumulation_steps=2),
                     replace(cfg,micro_batch_size=-1),replace(cfg,accumulation_steps=0)):
             with self.assertRaises(ValueError):bad.validate()

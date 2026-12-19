@@ -1,9 +1,4 @@
-"""Independent baseline and scratch graph/text experiments with persistent state.
-
-Warmup is structural BCE training at the SAME learning rate, included in the
-total epoch budget. All modules are initialized before warmup. Only integrated
-validation scores select a variant checkpoint; warmup scores are diagnostic.
-"""
+"""Full-graph E0 and E2 training with persistent state."""
 from dataclasses import asdict, dataclass, field
 import json
 import math
@@ -35,20 +30,20 @@ from training.reproducibility import (seed_everything, capture_rng, numerical_po
 @dataclass
 class ExperimentConfig:
     dataset: str = 'fb15k237'
-    variant: str = 'shared-c-gated'
+    variant: str = 'e2-residual-refinement'
     max_entities: int = 0  # zero means the complete original dataset
-    epochs: int = 100  # INCLUDES warmup
-    warmup: int = 10
+    epochs: int = 300
+    warmup: int = 0
     seed: int = 0
     subset_seed: int = 0
-    lr: float = 0.001
-    optimizer: str = 'Adam'
+    lr: float = 0.01
+    optimizer: str = 'Adagrad'
     loss: str = 'bce'
     l2_coefficient: float = 0.0
-    weight_decay: float = 0.00001
-    num_negatives: int = 4
+    weight_decay: float = 0.0
+    num_negatives: int = 10
     grad_clip: float = 1.0
-    train_batch_size: int = 32768  # zero = one optimizer step per epoch
+    train_batch_size: int = 4831  # zero = one optimizer step per epoch
     micro_batch_size: int = 0  # zero means the whole effective batch
     accumulation_steps: int = 1
     text_batch_size: int = 256
@@ -62,6 +57,7 @@ class ExperimentConfig:
     deterministic: bool = True
     selection_policy: str = 'scheduled_only'
     record_step_losses: bool = True
+    validation_only: bool = True
 
     def validate(self):
         if self.optimizer not in ('Adam', 'Adagrad') or self.loss not in ('bce', 'regularized_logistic'):
@@ -80,7 +76,7 @@ class ExperimentConfig:
                 raise ValueError('Effective batch must equal micro-batch times accumulation steps')
         elif self.accumulation_steps != 1:
             raise ValueError('Accumulation requires an explicit micro-batch size')
-        if self.dataset not in ('fb15k237', 'fb15k'):
+        if self.dataset != 'fb15k237':
             raise ValueError('Unknown dataset')
         if self.selection_policy not in ('initial_and_scheduled', 'scheduled_only'):
             raise ValueError('Unknown checkpoint-selection policy')
@@ -157,7 +153,7 @@ def completed_result(output, run_id):
 
 
 def run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
-                   skip_completed=False, resume=False, full_dataset=None, tokens=None):
+                   skip_completed=False, resume=False, full_dataset=None, tokens=None, test_only=False):
     """Shared training entrypoint, with setup/training/evaluation OOM diagnostics."""
     progress = {'configuration': configuration_id(cfg.variant, cfg.warmup),
                 'architecture': cfg.variant, 'seed': cfg.seed, 'epoch': 0,
@@ -165,7 +161,7 @@ def run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
     try:
         return _run_experiment(cfg, output_dir, manifest_path=manifest_path, cache_dir=cache_dir,
                                skip_completed=skip_completed, resume=resume,
-                               full_dataset=full_dataset, tokens=tokens, progress=progress)
+                               full_dataset=full_dataset, tokens=tokens, progress=progress, test_only=test_only)
     except torch.cuda.OutOfMemoryError as error:
         write_json(Path(output_dir) / 'failure.json', {
             'reason': 'CUDA out of memory', 'error': str(error), **progress,
@@ -183,14 +179,16 @@ def model_diagnostics(model):
     arrangement = getattr(structural, 'arrangement', None)
     structural_calls = len(structural.encoder.layers)
     refinement_calls = 2 if arrangement == 'c' else 0
-    return {'trainable_parameters': sum(p.numel() for p in model.parameters() if p.requires_grad),
+    return {'total_parameters': sum(p.numel() for p in model.parameters()),
+            'frozen_parameters': sum(p.numel() for p in model.parameters() if not p.requires_grad),
+            'trainable_parameters': sum(p.numel() for p in model.parameters() if p.requires_grad),
             'unique_rgat_layers': sum(isinstance(m, RGATConv) for m in model.modules()),
             'warmup_layer_executions': structural_calls,
             'integrated_layer_executions': structural_calls + refinement_calls}
 
 
 def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
-                    skip_completed=False, resume=False, full_dataset=None, tokens=None, progress):
+                    skip_completed=False, resume=False, full_dataset=None, tokens=None, progress, test_only=False):
     """Run without accepting any baseline or pilot initialization checkpoint.
 
     Resume loads ONLY last.pt from this run after verifying its complete identity.
@@ -226,13 +224,17 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
     run_id = digest(identity)
     progress['run_id'] = run_id
     output = Path(output_dir)
-    if (output / 'results.json').exists():
+    if test_only:
+        completed = completed_result(output, run_id)
+        if not completed or not cfg.validation_only:
+            raise ValueError('Complete validation before held-out evaluation')
+    elif (output / 'results.json').exists():
         result = completed_result(output, run_id)
         if skip_completed:
             print('Verified completed run; skipping:', output, flush=True)
             return result
         raise FileExistsError('Completed run exists; use --skip-completed or a new output directory')
-    if output.exists() and any(output.iterdir()):
+    if not test_only and output.exists() and any(output.iterdir()):
         if not resume:
             raise FileExistsError('Partial run exists; use --resume or a new output directory')
         if not (output / 'config.json').is_file():
@@ -242,8 +244,9 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         saved_config = json.loads((output / 'config.json').read_text(encoding='utf-8'))
         if saved_config['run_id'] != run_id:
             raise ValueError('Resume settings/data/source/environment differ from this run')
-    write_json(output / 'config.json', {'run_id': run_id, **identity, 'environment': provenance})
-    write_json(output / 'manifest.json', manifest)
+    if not test_only:
+        write_json(output / 'config.json', {'run_id': run_id, **identity, 'environment': provenance})
+        write_json(output / 'manifest.json', manifest)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     seed_everything(cfg.seed, cfg.deterministic)
     started = time.perf_counter()
@@ -338,6 +341,13 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
             return evaluate_filtered(SimpleNamespace(scorer=scorer), e, split, *filters,
                                      batch_size=cfg.eval_batch_size)
 
+    if test_only:
+        best = torch.load(output / 'best.pt', map_location='cpu', weights_only=True)
+        if best['run_id'] != run_id or best['epoch'] != completed['best_epoch']:
+            raise ValueError('Best checkpoint identity mismatch')
+        load_model_state(model, best['model_state'])
+        return evaluate(data.test)
+
     def peak_memory():
         return max(previous_peak, torch.cuda.max_memory_allocated(device) if device.type == 'cuda' else 0)
 
@@ -402,6 +412,11 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         progress.update(epoch=saved['epoch'], optimizer_steps=optimizer_steps)
         print('Resuming this run at epoch', start_epoch, flush=True)
 
+    validation_baseline = cfg.variant == 'baseline' and cfg.validation_only
+    if validation_baseline and initial_validation is None:
+        initial_validation = evaluate(data.valid)
+        print('Initial baseline validation:', initial_validation, flush=True)
+
     for epoch in range(start_epoch, cfg.epochs + 1):
         structural_only = epoch <= warm
         progress.update(epoch=epoch, phase='structural_warmup' if structural_only else 'main',
@@ -419,6 +434,7 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         total_loss, steps = 0., 0
         step_losses = []
         weighted_loss = 0.
+        data_total, l2_total = 0., 0.
         for offset in range(0, len(permutation), batch_size):
             progress['operation'] = 'training'
             positive_cpu = positives_cpu[permutation[offset:offset + batch_size]]
@@ -428,11 +444,15 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
             loss_value = backward_effective_batch(lambda: encode(structural_only), positive_cpu,
                 negative, cfg.micro_batch_size or len(positive_cpu), device,
                 loss_name=cfg.loss)
+            data_value, penalty_value = loss_value, 0.
             if cfg.loss == 'regularized_logistic':
                 from training.losses import embedding_l2
                 penalty = embedding_l2(structural.entity_emb.weight, structural.scorer.relation_emb.weight, cfg.l2_coefficient)
                 penalty.backward()
-                loss_value += penalty.detach().item()
+                penalty_value = penalty.detach().item()
+                loss_value += penalty_value
+            data_total += data_value
+            l2_total += penalty_value
             torch.nn.utils.clip_grad_norm_(model.parameters(), cfg.grad_clip, error_if_nonfinite=True)
             if cfg.variant != 'baseline' and any(p.grad is not None for p in model.bridge.lm.parameters()):
                 raise AssertionError('Frozen LM received parameter gradients')
@@ -445,12 +465,17 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
             if cfg.record_step_losses:
                 step_losses.append({'optimizer_step': optimizer_steps,
                                     'positive_count': len(positive_cpu), 'loss': loss_value,
+                                    'data_loss': data_value, 'l2_loss': penalty_value,
                                     'micro_batches': math.ceil(len(positive_cpu) /
                                         (cfg.micro_batch_size or len(positive_cpu)))})
+            if validation_baseline and (steps == 1 or steps % 10 == 0 or steps == steps_per_epoch):
+                print(f'Baseline epoch {epoch} update {steps}/{steps_per_epoch}: data={data_value:.6f}, L2={penalty_value:.6f}', flush=True)
             del negative
         row = {'epoch': epoch, 'phase': 'structural_warmup' if structural_only else 'main',
                'loss': total_loss / steps, 'optimizer_steps': optimizer_steps,
                'train_seconds': time.perf_counter() - epoch_started}
+        if validation_baseline:
+            row.update(data_loss=data_total / steps, l2_loss=l2_total / steps)
         if cfg.record_step_losses:
             row.update(step_losses=step_losses,
                        example_weighted_loss=weighted_loss / len(positives_cpu))
@@ -467,7 +492,11 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         row['learned_gates'] = {n: float(p.detach().tanh().cpu()) for n, p in model.named_parameters()
                                 if n.endswith('_gate')}
         history.append(row)
-        print(f"Epoch {epoch:03d}/{cfg.epochs} | {row['phase']} | loss={row['loss']:.6f}"
+        eta = row['elapsed_seconds'] * (cfg.epochs - epoch) / epoch
+        if 'validation' in row:
+            print('Validation:', row['validation'], flush=True)
+        print(f"{identifier} seed={cfg.seed} {epoch/cfg.epochs:.1%} ETA={eta/60:.1f} min | "
+              f"Epoch {epoch:03d}/{cfg.epochs} | {row['phase']} | loss={row['loss']:.6f}"
               + (f" | val_MRR={row['validation']['MRR']:.6f}"
                  f" | val_Hits@10={row['validation']['Hits@10']:.6f}" if 'validation' in row else '')
               + f" | GPU_peak={row['peak_gpu_memory_bytes']} bytes | elapsed={row['elapsed_seconds']:.1f}s", flush=True)
@@ -477,7 +506,8 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
             best_mrr, best_epoch = row['validation']['MRR'], epoch
             save('best.pt', epoch)
             print(f'Best validation checkpoint: epoch={best_epoch}, MRR={best_mrr:.6f}', flush=True)
-        save('last.pt', epoch)
+        if not cfg.validation_only or 'validation' in row:
+            save('last.pt', epoch)
         write_json(output / 'history.json', history)
         from training.reports import write_csv
         write_csv(output / 'history.csv', [
@@ -491,7 +521,8 @@ def _run_experiment(cfg, output_dir, *, manifest_path=None, cache_dir=None,
         raise ValueError('Best checkpoint belongs to a different run')
     load_model_state(model, chosen['model_state'])
     progress.update(phase='selected_checkpoint_evaluation', operation='evaluation')
-    validation, test = evaluate(data.valid), evaluate(data.test)
+    validation = evaluate(data.valid)
+    test = None if cfg.validation_only else evaluate(data.test)
     result = {'status': 'complete', 'run_id': run_id, 'settings': asdict(cfg),
               'configuration': identifier, 'architecture': cfg.variant,
               'initialization': 'scratch', 'baseline_checkpoint_used': False,

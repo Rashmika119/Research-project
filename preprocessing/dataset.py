@@ -1,11 +1,4 @@
-"""FB15k-237 and original FB15K TSV loading with deterministic ID mapping.
-
-Research callers select the dataset explicitly and validate its exact counts.
-FB15K uses a separate directory and staged download, with no synthetic fallback.
-Both parse head/relation/tail columns and assign IDs in train-first order.
-Synthetic toy graphs are only for offline mechanics tests, never research results.
-"""
-
+"""FB15k-237 with deterministic train-first IDs and synthetic offline fixtures."""
 from __future__ import annotations
 
 import random
@@ -35,10 +28,6 @@ _FB15K237_URL_CANDIDATES = [
     "https://raw.githubusercontent.com/ZhenfengLei/KGDatasets/master/FB15k-237/",
 ]
 _SPLIT_FILES = {"train": "train.txt", "valid": "valid.txt", "test": "test.txt"}
-FB15K_COUNTS = (14951, 1345, 483142, 50000, 59071)
-FB15K_URL = 'https://raw.githubusercontent.com/DeepGraphLearning/KnowledgeGraphEmbedding/master/data/FB15k/'
-
-
 @dataclass
 class KGDataset:
     """A knowledge graph split into train/valid/test with shared ID maps."""
@@ -189,46 +178,6 @@ def load_fb15k237(
         valid=to_ids(split_str_triples["valid"]),
         test=to_ids(split_str_triples["test"]),
     )
-
-
-def validate_fb15k(data: KGDataset) -> None:
-    actual = (data.num_entities, data.num_relations, len(data.train), len(data.valid), len(data.test))
-    if actual != FB15K_COUNTS:
-        raise ValueError(f'Expected original FB15K {FB15K_COUNTS}, received {actual}; no fallback')
-
-
-def load_fb15k(raw_dir: str | Path, download_if_missing: bool = True) -> KGDataset:
-    """Load original FB15K head/relation/tail TSV files; never use FB15k-237.
-
-    Reuse the deterministic train-first ID mapping. Download all splits to a
-    temporary directory, validate them, then publish only into an empty dataset
-    directory. Never overwrite a partial or existing user dataset automatically.
-    """
-    raw_dir = Path(raw_dir)
-    present = [(raw_dir/f).is_file() for f in _SPLIT_FILES.values()]
-    if all(present):
-        data = load_fb15k237(raw_dir, download_if_missing=False)  # Shared TSV parser only.
-        validate_fb15k(data)
-        return data
-    if any(present):
-        raise ValueError(f'Incomplete FB15K directory: {raw_dir}; provide all three splits or use an empty directory')
-    if not download_if_missing:
-        raise FileNotFoundError(f'FB15K splits missing: {raw_dir}')
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='fb15k_') as temporary:
-        staging = Path(temporary)
-        try:
-            _download_split_files(FB15K_URL, staging)
-        except Exception as error:
-            raise RuntimeError(f'FB15K download failed from {FB15K_URL}; provide train.txt/valid.txt/test.txt in {raw_dir}') from error
-        data = load_fb15k237(staging, download_if_missing=False)
-        validate_fb15k(data)
-        for filename in _SPLIT_FILES.values():
-            if (raw_dir/filename).exists():
-                raise FileExistsError(f'Dataset appeared during download: {raw_dir/filename}')
-        for filename in _SPLIT_FILES.values():
-            shutil.move(str(staging/filename), str(raw_dir/filename))
-    return data
 
 
 def load_synthetic_toy_graph(

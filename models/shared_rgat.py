@@ -1,4 +1,4 @@
-"""Two unique RGAT layers with the Shared C gated computation path."""
+"""Two unique RGAT layers with the E2 residual computation path."""
 import torch
 from torch.nn import functional as F
 
@@ -36,15 +36,6 @@ class SharedStructuralRGAT(KGOnlyBaselineRGAT):
 
 class SharedRGATRefinement(KGTextIntegration):
     """Independent text fusion followed by shared refinement and residual addition."""
-    def __init__(self, structural_model, *, refinement_gated, lm_name='roberta-base', lm_revision=None):
-        if refinement_gated is not True:
-            raise ValueError('Only gated refinement is supported')
-        super().__init__(structural_model, lm_name=lm_name, soft_prompt=False, lm_revision=lm_revision)
-        self.refinement_gated = refinement_gated
-        self.entity_text_gate = torch.nn.Parameter(torch.tensor(.01))
-        self.relation_text_gate = torch.nn.Parameter(torch.tensor(.01))
-        self.refinement_gate = torch.nn.Parameter(torch.tensor(.01))
-
     def forward(self, edge_index, edge_type, entity_ids, relation_ids,
                 entity_tokens, relation_tokens, refinement_edge_index,
                 text_batch_size=None, entity_pooled=None, relation_pooled=None):
@@ -62,10 +53,10 @@ class SharedRGATRefinement(KGTextIntegration):
                     tokens['attention_mask'][start:start+size].to(vectors.device))
                 for start in range(0, len(vectors), size)])
 
-        fused = entities + self.entity_text_gate.tanh() * project(entities, entity_tokens, entity_pooled)
-        relations = relations + self.relation_text_gate.tanh() * project(relations, relation_tokens, relation_pooled)
+        fused = entities + project(entities, entity_tokens, entity_pooled)
+        relations = relations + project(relations, relation_tokens, relation_pooled)
         refined = self.structural.refine(fused, refinement_edge_index, edge_type)
-        entities = fused + self.refinement_gate.tanh() * refined
+        entities = fused + refined
         return entities, relations
 
     @staticmethod
