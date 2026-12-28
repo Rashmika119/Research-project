@@ -1,0 +1,23 @@
+{
+  "validation": {
+    "MRR": 0.00041023449739441276,
+    "Hits@1": 0.0,
+    "Hits@3": 0.0,
+    "Hits@10": 2.8514399673440494e-05,
+    "Optimistic_MRR": 0.0006668297573924065,
+    "Tie_query_fraction": 0.0011690903920680285,
+    "Mean_tied_candidates": 4.757798671722412,
+    "Max_tied_candidates": 14541
+  },
+  "pre_relu_min": -0.04395299777388573,
+  "pre_relu_max": 0.043226052075624466,
+  "relu_zero_fraction": 0.511256992816925,
+  "entity_max_difference": 0.023906782269477844,
+  "entity_mean_coordinate_std": 0.0006780182593502104,
+  "input_entity_norm": 7.985818862915039,
+  "relation_norm": 7.474932670593262,
+  "positive_score_mean": -1.151980466573832e-08,
+  "negative_score_mean": 4.382007812164801e-10,
+  "positive_score_std": 1.5719095358690538e-07,
+  "negative_score_std": 1.9790252281381981e-07
+}

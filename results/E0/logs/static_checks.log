@@ -1,0 +1,122 @@
+/usr/local/lib/python3.13/dist-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+test_architectures_pairing_warmup_and_two_path_gradients (tests.test_final_study.FinalStudyTests.test_architectures_pairing_warmup_and_two_path_gradients) ... ok
+test_matched_l2_targets_only_embedding_tables (tests.test_final_study.FinalStudyTests.test_matched_l2_targets_only_embedding_tables) ... ok
+test_notebook_syntax_protection_and_ordered_mock_execution (tests.test_final_study.FinalStudyTests.test_notebook_syntax_protection_and_ordered_mock_execution) ... ok
+test_parent_orchestration_report_only_and_oom_diagnostics (tests.test_final_study.FinalStudyTests.test_parent_orchestration_report_only_and_oom_diagnostics) ... ok
+test_preflight_config_runtime_and_checkpoint_hash (tests.test_final_study.FinalStudyTests.test_preflight_config_runtime_and_checkpoint_hash) ... ok
+test_protocol_two_commands_and_seed_zero_only (tests.test_final_study.FinalStudyTests.test_protocol_two_commands_and_seed_zero_only) ... ok
+test_report_statistics_selection_and_rejections (tests.test_final_study.FinalStudyTests.test_report_statistics_selection_and_rejections) ... ok
+test_root_yaml_controls_both_children_and_budgets (tests.test_final_study.FinalStudyTests.test_root_yaml_controls_both_children_and_budgets) ... ok
+test_only_supported_notebooks (tests.test_notebook.NotebookTests.test_only_supported_notebooks) ... ok
+test_cached_fusion_refinement_equations_and_projection_gradients (tests.test_selected_models.SelectedModelTests.test_cached_fusion_refinement_equations_and_projection_gradients) ... Computing frozen pooled text: (4, 8) ; batch size: 2
+Frozen pooled-text cache hit: /tmp/tmp5_rfei2e/85df440feffafc9a9b83edd6e5a85af541f0a816f71f2b7c185ece7a9d4844fc.pt
+ok
+test_checkpoint_state_optimizer_rng_and_identity_without_training (tests.test_selected_models.SelectedModelTests.test_checkpoint_state_optimizer_rng_and_identity_without_training) ... ok
+test_layer_counts_scratch_initialization_and_shared_architecture (tests.test_selected_models.SelectedModelTests.test_layer_counts_scratch_initialization_and_shared_architecture) ... ok
+test_invalid_headers_and_payload_hash (tests.test_pretrained.PretrainedTests.test_invalid_headers_and_payload_hash) ... ok
+test_invalid_redownload_fails_without_random_fallback (tests.test_pretrained.PretrainedTests.test_invalid_redownload_fails_without_random_fallback) ... Confirmed corrupt Hub cache entry:
+{
+  "path": "/tmp/tmp1migz7g4/model.safetensors",
+  "resolved_path": "/tmp/tmp1migz7g4/model.safetensors",
+  "size_bytes": 6,
+  "first_32_bytes_hex": "62726f6b656e",
+  "header_length": null,
+  "sha256": "f526795c95399cea27c055c842c3d6ab018ed0fa4f66f701c28ab22dec28237b",
+  "valid": false,
+  "reason": "invalid safetensors header length: None"
+}
+Redownloading only roberta-base@e2da8e2f811d1448a5b465c236feacd80ffbac7b/model.safetensors
+ok
+test_missing_encoder_weights_are_fatal (tests.test_pretrained.PretrainedTests.test_missing_encoder_weights_are_fatal) ... ok
+test_targeted_recovery_backup_and_cache_reuse (tests.test_pretrained.PretrainedTests.test_targeted_recovery_backup_and_cache_reuse) ... Confirmed corrupt Hub cache entry:
+{
+  "path": "/tmp/tmpl4eu86mn/hub/model.safetensors",
+  "resolved_path": "/tmp/tmpl4eu86mn/hub/model.safetensors",
+  "size_bytes": 43,
+  "first_32_bytes_hex": "76657273696f6e2068747470733a2f2f6769742d6c66732e6769746875622e63",
+  "header_length": 2336927755350992246,
+  "sha256": "8fed3c028d7d2b57b9510d41270fed0c46ebf1c7e55e432823e4bc6d83fae2bd",
+  "valid": false,
+  "reason": "Git LFS pointer text, not model weights"
+}
+Redownloading only roberta-base@e2da8e2f811d1448a5b465c236feacd80ffbac7b/model.safetensors
+ok
+test_failure_preserves_output_and_reports_exit_and_log (tests.test_process.ProcessTests.test_failure_preserves_output_and_reports_exit_and_log) ... Running: /usr/bin/python3 -c 'import sys; print("model file invalid", flush=True); sys.exit(3)'
+model file invalid
+ok
+test_all_rng_streams_round_trip (tests.test_reproducibility.ReproducibilityTests.test_all_rng_streams_round_trip) ... ok
+test_divergent_weights_and_discrete_state_fail_exact_audit (tests.test_reproducibility.ReproducibilityTests.test_divergent_weights_and_discrete_state_fail_exact_audit) ... ok
+test_disconnected_training_components_fill_exactly (tests.test_dataset.SubsetTests.test_disconnected_training_components_fill_exactly) ... ok
+test_full_original_dataset_when_available (tests.test_dataset.SubsetTests.test_full_original_dataset_when_available) ... skipped 'Full dataset not present; no download in offline checks'
+test_induced_complete_exact_count_and_heldout_independence (tests.test_dataset.SubsetTests.test_induced_complete_exact_count_and_heldout_independence) ... ok
+test_complex_algebra_candidate_scores_and_gradients (tests.test_scoring.ScoringTests.test_complex_algebra_candidate_scores_and_gradients) ... ComplEx scorer checks PASSED
+ok
+test_exact_ties_and_filtered_ranking (tests.test_scoring.ScoringTests.test_exact_ties_and_filtered_ranking) ... Tie-aware ranking checks PASSED
+ok
+test_cli_launch_and_report_only (tests.test_baseline_fb15k.FB15KTests.test_cli_launch_and_report_only) ... ok
+test_launcher_sets_backend_before_torch_import (tests.test_baseline_fb15k.FB15KTests.test_launcher_sets_backend_before_torch_import) ... ok
+test_loader_staging_mapping_rejection_and_no_fallback (tests.test_baseline_fb15k.FB15KTests.test_loader_staging_mapping_rejection_and_no_fallback) ... ok
+test_logistic_l2_formula_and_gradients (tests.test_baseline_fb15k.FB15KTests.test_logistic_l2_formula_and_gradients) ... ok
+test_notebook_mock_execution_and_no_language_model (tests.test_baseline_fb15k.FB15KTests.test_notebook_mock_execution_and_no_language_model) ... ok
+test_previous_100_epoch_report_uses_saved_settings (tests.test_baseline_fb15k.FB15KTests.test_previous_100_epoch_report_uses_saved_settings) ... ok
+test_protocol_and_dataset_identity (tests.test_baseline_fb15k.FB15KTests.test_protocol_and_dataset_identity) ... ok
+test_reports_and_rejection_of_wrong_budgets (tests.test_baseline_fb15k.FB15KTests.test_reports_and_rejection_of_wrong_budgets) ... ok
+test_width64_ten_negatives_real_baseline_forward_backward (tests.test_baseline_fb15k.FB15KTests.test_width64_ten_negatives_real_baseline_forward_backward) ... ok
+test_yaml_changes_drive_config_and_budget (tests.test_baseline_fb15k.FB15KTests.test_yaml_changes_drive_config_and_budget) ... ok
+test_batch_contract_and_final_window (tests.test_accumulation.AccumulationTests.test_batch_contract_and_final_window) ... ok
+test_full_and_partial_batch_gradients_match_with_dropout (tests.test_accumulation.AccumulationTests.test_full_and_partial_batch_gradients_match_with_dropout) ... ok
+test_nonfinite_loss_fails_before_encoder_backward (tests.test_accumulation.AccumulationTests.test_nonfinite_loss_fails_before_encoder_backward) ... ok
+test_cli_passes_active_yaml_to_existing_training_runner (tests.test_ablation.AblationTests.test_cli_passes_active_yaml_to_existing_training_runner) ... Experiment: 0 Settings: {'dataset': 'fb15k237', 'variant': 'baseline', 'max_entities': 0, 'epochs': 100, 'warmup': 0, 'seed': 0, 'subset_seed': 0, 'lr': 0.5, 'optimizer': 'Adagrad', 'loss': 'regularized_logistic', 'l2_coefficient': 0.01, 'weight_decay': 0.0, 'num_negatives': 10, 'grad_clip': 1.0, 'train_batch_size': 4831, 'micro_batch_size': 4831, 'accumulation_steps': 1, 'text_batch_size': 256, 'max_text_length': 64, 'eval_every': 5, 'eval_batch_size': 512, 'lm_name': '', 'raw_dir': 'data/raw/fb15k237', 'text_dir': '', 'model': {'encoder_type': 'rgat', 'scorer_type': 'complex', 'dim': 32, 'num_layers': 2, 'heads': 1, 'dropout': 0.2, 'num_bases': None}, 'deterministic': True, 'selection_policy': 'scheduled_only', 'record_step_losses': True, 'baseline_pilot': False} Budget: {'steps_per_epoch': 57, 'optimizer_steps': 5700, 'warmup_updates': 0, 'main_updates': 5700, 'last_batch_size': 1579, 'encoder_executions': 5700}
+ok
+test_equations_sharing_and_prompt_gradients (tests.test_ablation.AblationTests.test_equations_sharing_and_prompt_gradients) ... ok
+test_manifest_rejects_wrong_dataset (tests.test_ablation.AblationTests.test_manifest_rejects_wrong_dataset) ... ok
+test_notebook_branch_and_yaml_wiring (tests.test_ablation.AblationTests.test_notebook_branch_and_yaml_wiring) ... ok
+test_reports_use_saved_epoch_and_step_budgets (tests.test_ablation.AblationTests.test_reports_use_saved_epoch_and_step_budgets) ... ok
+test_six_configuration_contracts (tests.test_ablation.AblationTests.test_six_configuration_contracts) ... ok
+test_collapse_stops_after_saving_checkpoint (tests.test_baseline_pilots.PilotTests.test_collapse_stops_after_saving_checkpoint) ... Device: cpu; configuration=baseline; architecture=baseline; warmup=0; seed=0; initialization=scratch
+Data: 12 entities, 35/5/5 train/valid/test
+Model inventory: {'trainable_parameters': 952, 'unique_rgat_layers': 2, 'warmup_layer_executions': 2, 'integrated_layer_executions': 2} | GPU start: None
+Budget: 0 structural + 2 main epochs; 2 optimizer steps; fixed lr=0.001
+Batching: effective=32768; micro=32768; accumulation=1; clip/Adagrad once per effective batch
+Initial baseline health: {'pre_relu_min': -1.0, 'pre_relu_max': -1.0, 'relu_zero_fraction': 1.0, 'entity_max_difference': 0.0, 'entity_mean_coordinate_std': 0.0, 'input_entity_norm': 3.09493088722229, 'relation_norm': 2.0451607704162598, 'positive_score_mean': 0.0, 'negative_score_mean': 0.0, 'positive_score_std': 0.0, 'negative_score_std': 0.0} | validation: {'MRR': 0.16766898334026337, 'Hits@1': 0.0, 'Hits@3': 0.0, 'Hits@10': 1.0, 'Optimistic_MRR': 1.0, 'Tie_query_fraction': 1.0, 'Mean_tied_candidates': 11.0, 'Max_tied_candidates': 12}
+Pilot epoch 1 update 1/1: data=1.386294, L2=0.000000
+Baseline health: {'pre_relu_min': -1.0, 'pre_relu_max': -1.0, 'relu_zero_fraction': 1.0, 'entity_max_difference': 0.0, 'entity_mean_coordinate_std': 0.0, 'input_entity_norm': 3.09493088722229, 'relation_norm': 2.0451607704162598, 'positive_score_mean': 0.0, 'negative_score_mean': 0.0, 'positive_score_std': 0.0, 'negative_score_std': 0.0} | data loss: 1.3862943649291992 | L2: 0.0
+Epoch 001/2 | main | loss=1.386294 | val_MRR=0.167669 | val_Hits@10=1.000000 | GPU_peak=None bytes | elapsed=0.0s
+Configuration=baseline | seed=0 | updates=1 | GPU_reserved_peak=None bytes
+Best validation checkpoint: epoch=1, MRR=0.167669
+ok
+test_health_detects_dead_relu_and_rejects_flat_metrics (tests.test_baseline_pilots.PilotTests.test_health_detects_dead_relu_and_rejects_flat_metrics) ... ok
+test_notebook_matches_builder (tests.test_baseline_pilots.PilotTests.test_notebook_matches_builder) ... ok
+test_pilot_never_scores_test_and_saves_separate_losses (tests.test_baseline_pilots.PilotTests.test_pilot_never_scores_test_and_saves_separate_losses) ... Device: cpu; configuration=baseline; architecture=baseline; warmup=0; seed=0; initialization=scratch
+Data: 12 entities, 35/5/5 train/valid/test
+Model inventory: {'trainable_parameters': 952, 'unique_rgat_layers': 2, 'warmup_layer_executions': 2, 'integrated_layer_executions': 2} | GPU start: None
+Budget: 0 structural + 5 main epochs; 5 optimizer steps; fixed lr=0.01
+Batching: effective=32768; micro=32768; accumulation=1; clip/Adagrad once per effective batch
+Initial baseline health: {'pre_relu_min': -0.3590949475765228, 'pre_relu_max': 0.292026549577713, 'relu_zero_fraction': 0.5729166865348816, 'entity_max_difference': 0.1736658811569214, 'entity_mean_coordinate_std': 0.0362325944006443, 'input_entity_norm': 3.09493088722229, 'relation_norm': 2.0451607704162598, 'positive_score_mean': -5.46907504030969e-05, 'negative_score_mean': -0.0005918234819546342, 'positive_score_std': 0.002061233390122652, 'negative_score_std': 0.0029064472764730453} | validation: {'MRR': 0.22631314396858215, 'Hits@1': 0.0, 'Hits@3': 0.30000001192092896, 'Hits@10': 0.8999999761581421, 'Optimistic_MRR': 0.22631314396858215, 'Tie_query_fraction': 0.0, 'Mean_tied_candidates': 1.0, 'Max_tied_candidates': 1}
+Pilot epoch 1 update 1/1: data=0.693222, L2=0.000000
+Epoch 001/5 | main | loss=0.693222 | GPU_peak=None bytes | elapsed=0.0s
+Configuration=baseline | seed=0 | updates=1 | GPU_reserved_peak=None bytes
+Pilot epoch 2 update 1/1: data=0.691840, L2=0.000000
+Epoch 002/5 | main | loss=0.691840 | GPU_peak=None bytes | elapsed=0.0s
+Configuration=baseline | seed=0 | updates=2 | GPU_reserved_peak=None bytes
+Pilot epoch 3 update 1/1: data=0.692909, L2=0.000000
+Epoch 003/5 | main | loss=0.692909 | GPU_peak=None bytes | elapsed=0.0s
+Configuration=baseline | seed=0 | updates=3 | GPU_reserved_peak=None bytes
+Pilot epoch 4 update 1/1: data=0.692954, L2=0.000000
+Epoch 004/5 | main | loss=0.692954 | GPU_peak=None bytes | elapsed=0.0s
+Configuration=baseline | seed=0 | updates=4 | GPU_reserved_peak=None bytes
+Pilot epoch 5 update 1/1: data=0.692912, L2=0.000000
+Baseline health: {'pre_relu_min': -0.3590949475765228, 'pre_relu_max': 0.292026549577713, 'relu_zero_fraction': 0.5729166865348816, 'entity_max_difference': 0.1736658811569214, 'entity_mean_coordinate_std': 0.0362325944006443, 'input_entity_norm': 3.09493088722229, 'relation_norm': 2.0451607704162598, 'positive_score_mean': -5.46907504030969e-05, 'negative_score_mean': -0.0005918234819546342, 'positive_score_std': 0.002061233390122652, 'negative_score_std': 0.0029064472764730453} | data loss: 0.6929122805595398 | L2: 0.0
+Epoch 005/5 | main | loss=0.692912 | val_MRR=0.226313 | val_Hits@10=0.900000 | GPU_peak=None bytes | elapsed=0.1s
+Configuration=baseline | seed=0 | updates=5 | GPU_reserved_peak=None bytes
+Best validation checkpoint: epoch=5, MRR=0.226313
+Best epoch: 5 | validation: {'MRR': 0.22631314396858215, 'Hits@1': 0.0, 'Hits@3': 0.30000001192092896, 'Hits@10': 0.8999999761581421, 'Optimistic_MRR': 0.22631314396858215, 'Tie_query_fraction': 0.0, 'Mean_tied_candidates': 1.0, 'Max_tied_candidates': 1} | test: None
+Saved: /tmp/tmp2fxk7m4m
+ok
+test_protocol_preserves_final_config (tests.test_baseline_pilots.PilotTests.test_protocol_preserves_final_config) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 31.676s
+
+OK (skipped=1)

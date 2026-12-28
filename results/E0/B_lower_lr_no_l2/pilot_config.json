@@ -1,0 +1,71 @@
+{
+  "protocol": {
+    "protocol": "e0_recovery_b_100_v1",
+    "epochs": 100,
+    "eval_every": 5,
+    "candidates": {
+      "B_lower_lr_no_l2": {
+        "lr": 0.01,
+        "l2_coefficient": 0.0
+      }
+    },
+    "run": {
+      "tag": "e0_recovery_b_100_v1"
+    }
+  },
+  "candidate": "B_lower_lr_no_l2",
+  "settings": {
+    "dataset": "fb15k237",
+    "variant": "baseline",
+    "max_entities": 0,
+    "epochs": 100,
+    "warmup": 0,
+    "seed": 0,
+    "subset_seed": 0,
+    "lr": 0.01,
+    "optimizer": "Adagrad",
+    "loss": "regularized_logistic",
+    "l2_coefficient": 0.0,
+    "weight_decay": 0.0,
+    "num_negatives": 10,
+    "grad_clip": 1.0,
+    "train_batch_size": 4831,
+    "micro_batch_size": 4831,
+    "accumulation_steps": 1,
+    "text_batch_size": 256,
+    "max_text_length": 64,
+    "eval_every": 5,
+    "eval_batch_size": 512,
+    "lm_name": "",
+    "raw_dir": "/content/drive/MyDrive/Research/scratch_pipeline_v1/data/fb15k237",
+    "text_dir": "",
+    "model": {
+      "encoder_type": "rgat",
+      "scorer_type": "complex",
+      "dim": 32,
+      "num_layers": 2,
+      "heads": 1,
+      "dropout": 0.2,
+      "num_bases": null
+    },
+    "deterministic": true,
+    "selection_policy": "scheduled_only",
+    "record_step_losses": true,
+    "baseline_pilot": true
+  },
+  "runtime": {
+    "source_sha256": "e7d6c1b5a9e5bc9e86df28c22d565eb4a238798eacab1842b907f5dffa2bad27",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torch-geometric": "2.8.1",
+      "transformers": "5.24.1",
+      "huggingface-hub": "1.33.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.4.6",
+      "matplotlib": "3.10.0"
+    },
+    "device": "Tesla T4",
+    "python": "3.13.18",
+    "cuda": "13.0"
+  }
+}

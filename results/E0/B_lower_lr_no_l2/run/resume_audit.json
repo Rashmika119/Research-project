@@ -1,0 +1,11 @@
+{
+  "model_and_buffers_exact": true,
+  "optimizer_exact": true,
+  "rng_exact": true,
+  "module_modes_exact": true,
+  "scheduler": "none (fixed learning rate)",
+  "gradient_scaler": "none (full precision)",
+  "boundary": "epoch_end",
+  "next_epoch": 96,
+  "optimizer_steps": 5415
+}
